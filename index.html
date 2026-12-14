@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>VRM Odd-One-Out 3D</title>
+    <title>Shogeshoge 3D · Materia UI Edition</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=Noto+Sans+JP:wght@500;700&family=VT323&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     
     <!-- Import Map for Three.js WebGPU & Three-VRM -->
     <script type="importmap">
@@ -21,16 +21,72 @@
     </script>
 
     <style>
+        /* =====================================================================
+           MATERIA-UI (1997 PS1 FF7 UI SYSTEM & 6 CLASSIC WINDOW COLOR THEMES)
+           ===================================================================== */
+        :root, [data-materia-theme="classic"] {
+            --m-bg-top: #04137a;
+            --m-bg-mid: #02084b;
+            --m-bg-bot: #000224;
+            --m-border-outer: #1a1f36;
+            --m-border-light: #e2e8f0;
+            --m-border-mid: #94a3b8;
+            --m-border-dark: #475569;
+            --m-accent: #38bdf8;
+            --m-gold: #fde047;
+            --m-green: #4ade80;
+            --m-red: #fb7185;
+            --m-text: #f8fafc;
+            --m-text-muted: #93c5fd;
+        }
+        [data-materia-theme="forest"] {
+            --m-bg-top: #065f46;
+            --m-bg-mid: #022c22;
+            --m-bg-bot: #01140f;
+            --m-accent: #6ee7b7;
+            --m-text-muted: #a7f3d0;
+        }
+        [data-materia-theme="crimson"] {
+            --m-bg-top: #881337;
+            --m-bg-mid: #4c0519;
+            --m-bg-bot: #1f020a;
+            --m-accent: #fda4af;
+            --m-text-muted: #fecdd3;
+        }
+        [data-materia-theme="gold"] {
+            --m-bg-top: #78350f;
+            --m-bg-mid: #451a03;
+            --m-bg-bot: #1c0a00;
+            --m-accent: #fcd34d;
+            --m-text-muted: #fde68a;
+        }
+        [data-materia-theme="amethyst"] {
+            --m-bg-top: #581c87;
+            --m-bg-mid: #2e1065;
+            --m-bg-bot: #12042b;
+            --m-accent: #d8b4fe;
+            --m-text-muted: #e9d5ff;
+        }
+        [data-materia-theme="obsidian"] {
+            --m-bg-top: #334155;
+            --m-bg-mid: #1e293b;
+            --m-bg-bot: #090d16;
+            --m-accent: #38bdf8;
+            --m-text-muted: #cbd5e1;
+        }
+
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Chakra Petch', 'Noto Sans JP', 'Inter', sans-serif;
             overflow: hidden;
             touch-action: none;
             user-select: none;
             -webkit-user-select: none;
-            background-color: #090d16;
+            background-color: #050818;
+            color: var(--m-text);
         }
-        h1, h2, h3, .font-display {
-            font-family: 'Space Grotesk', sans-serif;
+        .font-reactor {
+            font-family: 'VT323', monospace;
+            letter-spacing: 0.04em;
         }
         canvas {
             display: block;
@@ -38,283 +94,471 @@
             height: 100vh;
             outline: none;
         }
-        .glass-panel {
-            background: rgba(15, 23, 42, 0.78);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+
+        /* Signature 1997 PS1 Double-Beveled Window Panel */
+        .materia-window {
+            position: relative;
+            background: linear-gradient(180deg, var(--m-bg-top) 0%, var(--m-bg-mid) 52%, var(--m-bg-bot) 100%);
+            border-radius: 6px;
+            border: 2px solid var(--m-border-light);
+            box-shadow:
+                0 0 0 2px var(--m-border-outer),
+                inset 0 0 0 2px var(--m-border-dark),
+                inset 2px 2px 0 1px rgba(255, 255, 255, 0.32),
+                inset -2px -2px 0 1px rgba(0, 0, 0, 0.65),
+                0 14px 32px rgba(0, 0, 0, 0.78);
+            color: var(--m-text);
+            text-shadow: 1.5px 1.5px 0px #00041a;
+            transition: background 0.25s ease;
         }
-        .btn-glow {
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        .materia-window-sub {
+            background: rgba(0, 3, 28, 0.48);
+            border: 1px solid rgba(226, 232, 240, 0.35);
+            box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.7), 1px 1px 0 rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
         }
-        .btn-glow:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.5);
+
+        /* Floating Window Header Tag */
+        .materia-title-badge {
+            background: linear-gradient(180deg, var(--m-bg-top), var(--m-bg-bot));
+            border: 2px solid var(--m-border-light);
+            box-shadow: 0 0 0 1.5px #0f172a, 0 4px 10px rgba(0, 0, 0, 0.6);
+            border-radius: 4px;
+            padding: 1px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--m-gold);
+            text-shadow: 1px 1px 0 #000;
         }
-        .btn-glow:active {
-            transform: translateY(0px) scale(0.98);
+
+        /* Interactive Menu Item with Classic Pointing Glove Cursor */
+        .materia-btn {
+            position: relative;
+            cursor: pointer;
+            text-shadow: 1.5px 1.5px 0px #000;
+            transition: transform 0.08s ease, background-color 0.12s ease, border-color 0.12s ease;
         }
-        /* Custom range slider */
+        .materia-btn:hover {
+            background-color: rgba(255, 255, 255, 0.12);
+        }
+        .materia-btn:active {
+            transform: translateY(1px);
+        }
+        .materia-choice {
+            position: relative;
+            border: 1.5px solid rgba(148, 163, 184, 0.35);
+            background: rgba(2, 6, 36, 0.55);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.12s ease;
+        }
+        .materia-choice:hover, .materia-choice.active {
+            border-color: #f8fafc;
+            background: linear-gradient(90deg, rgba(56, 189, 248, 0.28) 0%, rgba(2, 6, 36, 0.7) 100%);
+            box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.25);
+        }
+        .materia-choice.active::before,
+        .materia-hover-glove:hover::before {
+            content: '';
+            position: absolute;
+            left: -14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 24px;
+            height: 18px;
+            z-index: 20;
+            pointer-events: none;
+            filter: drop-shadow(2px 2px 1px rgba(0, 0, 0, 0.9));
+            background-repeat: no-repeat;
+            background-size: contain;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 20'%3E%3Cpath d='M2 7h9V4c0-1.5 2-2 3-1l4 4h7c1.5 0 2.5 1 2.5 2.2S26.5 11.5 25 11.5h-6v1.5c0 1.5-1 2.5-2.5 2.5H9c-2 0-3.5-1.2-4.2-3H2V7z' fill='%23ffffff' stroke='%230f172a' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M5 8.5v5' stroke='%2394a3b8' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+            animation: glove-bob 0.65s infinite alternate ease-in-out;
+        }
+
+        @keyframes glove-bob {
+            0% { transform: translate(-2px, -50%); }
+            100% { transform: translate(2px, -50%); }
+        }
+
+        /* Materia Glowing Orbs */
+        .materia-orb {
+            display: inline-block;
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: inset -2px -2px 3px rgba(0, 0, 0, 0.65), 0 0 8px currentColor;
+            flex-shrink: 0;
+        }
+        .orb-green { background: radial-gradient(circle at 30% 30%, #bbf7d0, #16a34a); color: #22c55e; }
+        .orb-blue { background: radial-gradient(circle at 30% 30%, #bae6fd, #0284c7); color: #38bdf8; }
+        .orb-red { background: radial-gradient(circle at 30% 30%, #fecdd3, #e11d48); color: #f43f5e; }
+        .orb-yellow { background: radial-gradient(circle at 30% 30%, #fef08a, #ca8a04); color: #eab308; }
+        .orb-purple { background: radial-gradient(circle at 30% 30%, #e9d5ff, #7e22ce); color: #a855f7; }
+
+        /* Classic FF7 ATB / Limit Gauge Bar */
+        .materia-gauge-track {
+            height: 8px;
+            background: #020412;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 2px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9);
+        }
+        .materia-gauge-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0284c7, #38bdf8, #bae6fd);
+            transition: width 0.15s ease;
+        }
+        .materia-limit-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f43f5e, #fbbf24, #4ade80, #38bdf8);
+            background-size: 200% 100%;
+            animation: limit-shimmer 1.8s linear infinite;
+        }
+        @keyframes limit-shimmer {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        /* Retro Range Slider */
         input[type=range] {
             -webkit-appearance: none;
             background: transparent;
         }
         input[type=range]::-webkit-slider-thumb {
             -webkit-appearance: none;
-            height: 20px;
-            width: 20px;
-            border-radius: 50%;
-            background: #818cf8;
+            height: 18px;
+            width: 12px;
+            border-radius: 2px;
+            background: linear-gradient(180deg, #ffffff, #94a3b8);
+            border: 1.5px solid #0f172a;
             cursor: pointer;
             margin-top: -6px;
-            box-shadow: 0 0 10px rgba(129, 140, 248, 0.8);
+            box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
         }
         input[type=range]::-webkit-slider-runnable-track {
             width: 100%;
             height: 8px;
             cursor: pointer;
-            background: rgba(255, 255, 255, 0.15);
-            border-radius: 4px;
+            background: #020412;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 2px;
         }
-        @keyframes pulse-ring {
-            0% { transform: scale(0.95); opacity: 0.8; }
-            50% { transform: scale(1.05); opacity: 0.4; }
-            100% { transform: scale(0.95); opacity: 0.8; }
+
+        /* Theme Color Swatch */
+        .theme-swatch {
+            width: 18px;
+            height: 18px;
+            border-radius: 3px;
+            border: 1.5px solid #cbd5e1;
+            cursor: pointer;
+            transition: transform 0.12s ease;
         }
-        .animate-pulse-slow {
-            animation: pulse-ring 3s infinite ease-in-out;
+        .theme-swatch:hover, .theme-swatch.active {
+            transform: scale(1.18);
+            border-color: #fde047;
+            box-shadow: 0 0 8px rgba(253, 224, 71, 0.8);
         }
     </style>
 </head>
-<body class="text-slate-100 antialiased">
+<body class="antialiased" data-materia-theme="crimson">
 
     <!-- 3D Viewport Container -->
     <div id="canvas-container" class="fixed inset-0 z-0"></div>
 
-    <!-- Top HUD (Visible during gameplay) -->
-    <div id="hud" class="fixed top-0 left-0 right-0 z-20 p-4 sm:p-6 pointer-events-none hidden flex-col sm:flex-row justify-between items-center gap-3">
-        <div class="flex items-center gap-3 pointer-events-auto">
-            <button id="btn-quit" class="glass-panel px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800/80 transition flex items-center gap-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-                <span>Menu</span>
+    <!-- Top Battle/Field HUD (Visible during gameplay) -->
+    <div id="hud" class="fixed top-0 left-0 right-0 z-20 p-3 sm:p-5 pointer-events-none hidden flex-col sm:flex-row justify-between items-center gap-3">
+        <!-- Left Command Window -->
+        <div class="flex items-center gap-2.5 pointer-events-auto">
+            <button id="btn-quit" class="materia-window materia-btn materia-hover-glove px-4 py-2 text-xs sm:text-sm font-bold tracking-wider uppercase flex items-center gap-2">
+                <span class="materia-orb orb-red"></span>
+                <span data-i18n="hud_menu">Escape / Menu</span>
             </button>
-            <div class="glass-panel px-4 py-2 rounded-xl flex items-center gap-2.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span id="renderer-badge" class="text-xs font-mono uppercase tracking-wider text-slate-300">WebGPU</span>
+            <div class="materia-window px-3.5 py-2 flex items-center gap-2">
+                <span class="materia-orb orb-green"></span>
+                <span id="renderer-badge" class="font-reactor text-lg leading-none uppercase tracking-wider text-emerald-300">WebGPU</span>
             </div>
         </div>
 
-        <!-- Timer & Target Hint -->
-        <div class="glass-panel px-6 py-2.5 rounded-2xl flex items-center gap-6 pointer-events-auto">
-            <div class="text-center">
-                <div class="text-[10px] uppercase tracking-widest text-slate-400 font-semibold">Time</div>
-                <div id="timer-display" class="font-display text-2xl sm:text-3xl font-bold text-indigo-400 tabular-nums">00.00s</div>
+        <!-- Center Status & ATB Timer Window -->
+        <div class="materia-window px-5 py-2.5 flex items-center gap-5 pointer-events-auto">
+            <div class="text-left">
+                <div class="flex items-center gap-1.5 text-[10px] uppercase tracking-widest font-bold" style="color: var(--m-text-muted)">
+                    <span data-i18n="hud_time">TIME</span>
+                    <span class="text-amber-300 font-reactor text-sm">ATB</span>
+                </div>
+                <div id="timer-display" class="font-reactor text-3xl sm:text-4xl leading-none font-bold text-amber-300 tabular-nums">00.00s</div>
+                <div class="materia-gauge-track w-24 mt-1">
+                    <div id="atb-gauge-fill" class="materia-gauge-fill" style="width: 100%"></div>
+                </div>
             </div>
-            <div class="h-8 w-px bg-white/10"></div>
-            <div class="text-center">
-                <div class="text-[10px] uppercase tracking-widest text-slate-400 font-semibold">Clones</div>
-                <div id="clones-count-display" class="font-display text-lg sm:text-xl font-bold text-white">16</div>
+
+            <div class="h-10 w-0.5 bg-slate-300/30"></div>
+
+            <div class="text-left">
+                <div class="text-[10px] uppercase tracking-widest font-bold" style="color: var(--m-text-muted)" data-i18n="hud_clones">CLONES</div>
+                <div class="flex items-baseline gap-1">
+                    <span id="clones-count-display" class="font-reactor text-3xl leading-none font-bold text-white">16</span>
+                    <span class="font-reactor text-base text-sky-300">/150</span>
+                </div>
+                <div class="materia-gauge-track w-16 mt-1">
+                    <div id="clones-gauge-fill" class="materia-limit-fill" style="width: 35%"></div>
+                </div>
             </div>
-            <div class="h-8 w-px bg-white/10 hidden md:block"></div>
-            <div class="hidden md:block text-left">
-                <div class="text-[10px] uppercase tracking-widest text-slate-400 font-semibold">Target Clue</div>
-                <div id="clue-display" class="text-xs font-medium text-amber-300">Find the unique expression!</div>
+
+            <div class="h-10 w-0.5 bg-slate-300/30 hidden md:block"></div>
+
+            <div class="hidden md:block text-left max-w-[230px]">
+                <div class="flex items-center gap-1.5 text-[10px] uppercase tracking-widest font-bold text-amber-300">
+                    <span class="materia-orb orb-yellow"></span>
+                    <span data-i18n="hud_sense">SENSE MATERIA · TARGET</span>
+                </div>
+                <div id="clue-display" class="text-xs sm:text-sm font-bold text-white mt-0.5 tracking-wide">Find the unique expression!</div>
             </div>
         </div>
 
-        <!-- Camera Reset -->
-        <div class="pointer-events-auto hidden sm:block">
-            <button id="btn-reset-cam" class="glass-panel px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800/80 transition flex items-center gap-2" title="Reset Camera View">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                <span>Recenter</span>
+        <!-- Right Camera Reset, Language & SFX Toggle -->
+        <div class="pointer-events-auto flex items-center gap-2">
+            <button id="btn-hud-lang" class="materia-window materia-btn px-3 py-2 text-xs font-bold uppercase tracking-wider flex items-center gap-1.5" title="Switch Language (EN / JP)">
+                <span class="materia-orb orb-yellow"></span>
+                <span class="lang-toggle-label">EN / 日本語</span>
+            </button>
+            <button id="btn-sfx-toggle" class="materia-window materia-btn px-3 py-2 text-xs font-bold uppercase tracking-wider flex items-center gap-1.5" title="Toggle Retro Menu SFX">
+                <span id="sfx-orb" class="materia-orb orb-blue"></span>
+                <span id="sfx-label">SFX: ON</span>
+            </button>
+            <button id="btn-reset-cam" class="materia-window materia-btn materia-hover-glove hidden sm:flex px-4 py-2 text-xs sm:text-sm font-bold uppercase tracking-wider items-center gap-2" title="Reset Camera View">
+                <span data-i18n="hud_recenter">Recenter</span>
             </button>
         </div>
     </div>
 
-    <!-- Feedback Toast (For wrong taps or alerts) -->
-    <div id="toast-container" class="fixed top-24 left-1/2 -translate-x-1/2 z-30 pointer-events-none transition-all duration-300 opacity-0 transform -translate-y-4">
-        <div id="toast-box" class="px-5 py-2.5 rounded-full font-semibold text-sm shadow-xl border backdrop-blur-md flex items-center gap-2">
-            <span id="toast-icon">⚠️</span>
+    <!-- Feedback Toast (FF7 Top Battle Banner) -->
+    <div id="toast-container" class="fixed top-24 left-1/2 -translate-x-1/2 z-30 pointer-events-none transition-all duration-200 opacity-0 transform -translate-y-3">
+        <div id="toast-box" class="materia-window px-6 py-2 font-bold text-sm tracking-wide flex items-center gap-2.5">
+            <span id="toast-icon" class="materia-orb orb-red"></span>
             <span id="toast-text">Wrong clone! +2.0s penalty</span>
         </div>
     </div>
 
     <!-- Navigation Controls Helper & Mobile D-Pad -->
     <div id="controls-overlay" class="fixed bottom-4 left-4 right-4 z-20 pointer-events-none hidden flex justify-between items-end">
-        <!-- Desktop / Touch instructions -->
-        <div class="glass-panel px-4 py-3 rounded-2xl text-xs text-slate-300 max-w-xs hidden sm:block">
-            <div class="font-semibold text-white mb-1">Navigation Controls</div>
-            <ul class="space-y-1 text-slate-400">
-                <li><span class="text-indigo-400 font-mono">WASD / Arrows</span> : Fly through clones</li>
-                <li><span class="text-indigo-400 font-mono">Drag / Right-Click</span> : Orbit & Pan</li>
-                <li><span class="text-indigo-400 font-mono">Scroll / Pinch</span> : Zoom in/out</li>
-                <li><span class="text-emerald-400 font-mono">Click / Tap Face</span> : Select odd one out</li>
+        <!-- Desktop / Touch Command Window -->
+        <div class="materia-window px-4 py-3 text-xs max-w-xs hidden sm:block">
+            <div class="materia-title-badge inline-block mb-2" data-i18n="ctrl_title">Field Controls</div>
+            <ul class="space-y-1 text-slate-100">
+                <li class="flex items-center gap-2"><span class="text-amber-300 font-reactor text-base">WASD / ARROWS</span> <span data-i18n="ctrl_fly">Fly through clones</span></li>
+                <li class="flex items-center gap-2"><span class="text-sky-300 font-reactor text-base">DRAG / SCROLL</span> <span data-i18n="ctrl_orbit">Orbit & Zoom camera</span></li>
+                <li class="flex items-center gap-2"><span class="text-emerald-300 font-reactor text-base">CLICK / TAP</span> <span data-i18n="ctrl_tap">Select odd face out</span></li>
             </ul>
         </div>
 
-        <!-- Mobile Virtual Joystick / Movement Pad -->
-        <div class="sm:hidden pointer-events-auto flex items-center gap-2 ml-auto">
-            <button id="mob-recenter" class="glass-panel p-3.5 rounded-2xl text-slate-200 active:bg-indigo-600">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        <!-- Mobile PS1-Style Directional Pad -->
+        <div class="sm:hidden pointer-events-auto flex items-center gap-2.5 ml-auto">
+            <button id="mob-recenter" class="materia-window materia-btn p-3 text-xs font-bold uppercase tracking-wider text-amber-300" data-i18n="mob_center">
+                Center
             </button>
-            <div class="grid grid-cols-3 gap-1.5 glass-panel p-2 rounded-2xl">
+            <div class="materia-window p-2 grid grid-cols-3 gap-1">
                 <div></div>
-                <button data-dir="forward" class="nav-btn w-11 h-11 rounded-xl bg-white/10 active:bg-indigo-500 flex items-center justify-center text-white font-bold">▲</button>
+                <button data-dir="forward" class="nav-btn materia-choice w-11 h-11 flex items-center justify-center text-white font-bold text-sm">▲</button>
                 <div></div>
-                <button data-dir="left" class="nav-btn w-11 h-11 rounded-xl bg-white/10 active:bg-indigo-500 flex items-center justify-center text-white font-bold">◀</button>
-                <button data-dir="backward" class="nav-btn w-11 h-11 rounded-xl bg-white/10 active:bg-indigo-500 flex items-center justify-center text-white font-bold">▼</button>
-                <button data-dir="right" class="nav-btn w-11 h-11 rounded-xl bg-white/10 active:bg-indigo-500 flex items-center justify-center text-white font-bold">▶</button>
+                <button data-dir="left" class="nav-btn materia-choice w-11 h-11 flex items-center justify-center text-white font-bold text-sm">◀</button>
+                <button data-dir="backward" class="nav-btn materia-choice w-11 h-11 flex items-center justify-center text-white font-bold text-sm">▼</button>
+                <button data-dir="right" class="nav-btn materia-choice w-11 h-11 flex items-center justify-center text-white font-bold text-sm">▶</button>
             </div>
         </div>
     </div>
 
-    <!-- Main Menu Modal -->
-    <div id="menu-modal" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm overflow-y-auto">
-        <div class="glass-panel w-full max-w-lg rounded-3xl p-6 sm:p-8 my-auto relative overflow-hidden">
-            <!-- Decorative gradient blob -->
-            <div class="absolute -top-24 -right-24 w-48 h-48 bg-indigo-600/30 rounded-full blur-3xl pointer-events-none"></div>
-            <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-fuchsia-600/20 rounded-full blur-3xl pointer-events-none"></div>
-
-            <div class="relative z-10">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-                        Three.js WebGPU Edition
-                    </span>
-                    <span id="menu-gpu-status" class="text-xs font-mono text-emerald-400">Initializing GPU...</span>
+    <!-- Main Menu Modal (FF7 Config & Materia Window) -->
+    <div id="menu-modal" class="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-4 bg-slate-950/65 backdrop-blur-xs overflow-y-auto">
+        <div class="materia-window w-full max-w-xl p-5 sm:p-7 my-auto relative">
+            <!-- Top Window Header Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-300/30">
+                <div class="flex items-center gap-2">
+                    <span class="materia-orb orb-green"></span>
+                    <span class="materia-orb orb-blue"></span>
+                    <span class="materia-orb orb-yellow"></span>
+                    <span id="menu-gpu-status" class="font-reactor text-lg text-emerald-300 uppercase tracking-wider ml-1">● Initializing GPU...</span>
                 </div>
 
-                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-white mb-2">
-                    Odd Face Out <span class="text-indigo-400">3D</span>
-                </h1>
-                <p class="text-slate-400 text-sm mb-6">
-                    Navigate through a 3D crowd of VRM clones and tap the one making a different facial expression as fast as possible.
-                </p>
+                <!-- Language Switcher + Classic FF7 Window Color Switcher -->
+                <div class="flex items-center gap-3">
+                    <button id="btn-menu-lang" type="button" class="materia-choice px-2.5 py-1 text-xs font-bold tracking-wider flex items-center gap-1.5 text-amber-300" title="Switch English / Japanese">
+                        <span class="materia-orb orb-yellow"></span>
+                        <span class="lang-toggle-label">EN / 日本語</span>
+                    </button>
 
-                <!-- Step 1: VRM Model Selection -->
-                <div class="mb-6">
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
-                        1. Choose Avatar Model (.vrm)
-                    </label>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <label for="vrm-upload" class="cursor-pointer group relative flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-dashed border-slate-600 hover:border-indigo-400 bg-slate-900/50 hover:bg-indigo-950/30 transition text-center">
-                            <svg class="w-6 h-6 text-indigo-400 mb-1.5 group-hover:scale-110 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
-                            <span id="upload-label" class="text-sm font-semibold text-white truncate max-w-full px-2">Upload .VRM File</span>
-                            <span class="text-[11px] text-slate-400 mt-0.5">Supports VRM 0.x & 1.0</span>
-                            <input id="vrm-upload" type="file" accept=".vrm" class="hidden" />
-                        </label>
-
-                        <button id="btn-use-builtin" type="button" class="flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-indigo-500 bg-indigo-600/20 text-center transition">
-                            <div class="w-6 h-6 rounded-full bg-indigo-500/30 text-indigo-300 flex items-center justify-center mb-1.5 font-bold text-xs">3D</div>
-                            <span class="text-sm font-semibold text-white">Built-in Cyber Bot</span>
-                            <span class="text-[11px] text-indigo-300 mt-0.5">Ready to play instantly</span>
-                        </button>
+                    <div class="hidden flex items-center gap-1.5">
+                        <span class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--m-text-muted)" data-i18n="window_label">Window</span>
+                        <button type="button" data-theme="classic" class="theme-swatch active" style="background: linear-gradient(180deg, #04137a, #000224)" title="Classic Blue"></button>
+                        <button type="button" data-theme="forest" class="theme-swatch" style="background: linear-gradient(180deg, #065f46, #01140f)" title="Lifestream Green"></button>
+                        <button type="button" data-theme="crimson" class="theme-swatch" style="background: linear-gradient(180deg, #881337, #1f020a)" title="Meteor Crimson"></button>
+                        <button type="button" data-theme="gold" class="theme-swatch" style="background: linear-gradient(180deg, #78350f, #1c0a00)" title="Chocobo Gold"></button>
+                        <button type="button" data-theme="amethyst" class="theme-swatch" style="background: linear-gradient(180deg, #581c87, #12042b)" title="Summon Amethyst"></button>
+                        <button type="button" data-theme="obsidian" class="theme-swatch" style="background: linear-gradient(180deg, #334155, #090d16)" title="Shinra Slate"></button>
                     </div>
                 </div>
-
-                <!-- Step 2: Difficulty Selection -->
-                <div class="mb-6">
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
-                        2. Select Difficulty (Clone Count)
-                    </label>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="difficulty-grid">
-                        <button type="button" data-diff="easy" data-count="16" class="diff-btn active p-3 rounded-xl border border-indigo-500 bg-indigo-600/25 text-center transition">
-                            <div class="font-display font-bold text-white text-base">Easy</div>
-                            <div class="text-xs text-indigo-300 font-mono">16 Clones</div>
-                        </button>
-                        <button type="button" data-diff="medium" data-count="49" class="diff-btn p-3 rounded-xl border border-white/10 bg-slate-900/60 hover:bg-slate-800/80 text-center transition">
-                            <div class="font-display font-bold text-white text-base">Medium</div>
-                            <div class="text-xs text-slate-400 font-mono">49 Clones</div>
-                        </button>
-                        <button type="button" data-diff="hard" data-count="100" class="diff-btn p-3 rounded-xl border border-white/10 bg-slate-900/60 hover:bg-slate-800/80 text-center transition">
-                            <div class="font-display font-bold text-white text-base">Hard</div>
-                            <div class="text-xs text-slate-400 font-mono">100 Clones</div>
-                        </button>
-                        <button type="button" data-diff="custom" data-count="36" class="diff-btn p-3 rounded-xl border border-white/10 bg-slate-900/60 hover:bg-slate-800/80 text-center transition">
-                            <div class="font-display font-bold text-white text-base">Custom</div>
-                            <div class="text-xs text-slate-400 font-mono" id="custom-badge-count">36 Clones</div>
-                        </button>
-                    </div>
-
-                    <!-- Custom Difficulty Drawer -->
-                    <div id="custom-settings" class="hidden mt-3 p-4 rounded-2xl bg-slate-900/80 border border-white/10">
-                        <div class="flex justify-between items-center mb-2">
-                            <span class="text-xs font-medium text-slate-300">Custom Clone Count</span>
-                            <span id="custom-slider-val" class="font-mono font-bold text-indigo-400 text-sm">36</span>
-                        </div>
-                        <input id="custom-slider" type="range" min="4" max="150" value="36" class="w-full" />
-                        <div class="flex justify-between text-[10px] text-slate-500 mt-1 font-mono">
-                            <span>4 (Min)</span>
-                            <span>75</span>
-                            <span>150 (Max)</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Step 3: Arrangement Mode -->
-                <div class="mb-7">
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
-                        3. 3D Space Formation
-                    </label>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <button type="button" data-layout="volume" class="layout-btn active py-2.5 px-3 rounded-xl border border-indigo-500 bg-indigo-600/25 text-xs font-semibold text-white transition">
-                            3D Floating Volume
-                        </button>
-                        <button type="button" data-layout="stadium" class="layout-btn py-2.5 px-3 rounded-xl border border-white/10 bg-slate-900/60 hover:bg-slate-800 text-xs font-semibold text-slate-300 transition">
-                            3D Amphitheater Grid
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Start Button -->
-                <button id="btn-start" class="btn-glow w-full py-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white font-display font-bold text-lg tracking-wide shadow-lg flex items-center justify-center gap-2">
-                    <span>Spawn Clones & Start</span>
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
-                </button>
             </div>
+
+            <div class="mb-5">
+                <div class="flex items-center justify-between gap-2">
+                    <h1 class="text-2xl sm:text-3xl font-bold tracking-wider uppercase text-white">
+                        <span data-i18n="game_title">Shogeshoge</span> <span class="text-amber-300">3D</span>
+                    </h1>
+                    <span class="materia-title-badge">MATERIA-UI</span>
+                </div>
+                <p class="text-xs sm:text-sm mt-1" style="color: var(--m-text-muted)" data-i18n="game_subtitle">
+                    Equip a VRM avatar, scan the 3D crowd, and find the clone making a different facial expression.
+                </p>
+            </div>
+
+            <!-- Step 1: Equip Avatar Materia (.VRM) -->
+            <div class="mb-5">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="materia-orb orb-green"></span>
+                    <span class="text-xs font-bold uppercase tracking-widest text-amber-300" data-i18n="step1_title">1. Equip Avatar Materia (.VRM)</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pl-2">
+                    <button id="btn-use-default-vrm" type="button" class="materia-choice active flex flex-col items-start justify-center p-3.5 text-left">
+                        <div class="flex items-center gap-2">
+                            <span class="materia-orb orb-yellow"></span>
+                            <span id="default-vrm-label" class="text-sm font-bold text-white truncate max-w-[190px]">Shogeko.vrm (Preloading...)</span>
+                        </div>
+                        <span id="default-vrm-sub" class="text-[11px] mt-1 pl-4 text-emerald-300" data-i18n="default_sub_init">Default Avatar · Pooling</span>
+                    </button>
+                    <label for="vrm-upload" class="materia-choice materia-hover-glove flex flex-col items-start justify-center p-3.5">
+                        <div class="flex items-center gap-2">
+                            <span class="materia-orb orb-blue"></span>
+                            <span id="upload-label" class="text-sm font-bold text-white truncate max-w-[190px]" data-i18n="upload_label">Upload Custom .VRM</span>
+                        </div>
+                        <span class="text-[11px] mt-1 pl-4" style="color: var(--m-text-muted)" data-i18n="upload_sub">Override default avatar</span>
+                        <input id="vrm-upload" type="file" accept=".vrm" class="hidden" />
+                    </label>
+                </div>
+            </div>
+
+            <!-- Step 2: Battle Rank / Clone Count -->
+            <div class="mb-5">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="materia-orb orb-red"></span>
+                    <span class="text-xs font-bold uppercase tracking-widest text-amber-300" data-i18n="step2_title">2. Select Battle Rank (Clones)</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pl-2" id="difficulty-grid">
+                    <button type="button" data-diff="easy" data-count="16" class="diff-btn materia-choice active p-2.5 text-left">
+                        <div class="font-bold text-white text-sm uppercase" data-i18n="diff_easy">Easy</div>
+                        <div class="font-reactor text-lg text-sky-300 leading-tight" data-i18n="clones_16">16 Clones</div>
+                    </button>
+                    <button type="button" data-diff="medium" data-count="49" class="diff-btn materia-choice p-2.5 text-left">
+                        <div class="font-bold text-white text-sm uppercase" data-i18n="diff_medium">Medium</div>
+                        <div class="font-reactor text-lg text-slate-300 leading-tight" data-i18n="clones_49">49 Clones</div>
+                    </button>
+                    <button type="button" data-diff="hard" data-count="100" class="diff-btn materia-choice p-2.5 text-left">
+                        <div class="font-bold text-white text-sm uppercase" data-i18n="diff_hard">Hard</div>
+                        <div class="font-reactor text-lg text-slate-300 leading-tight" data-i18n="clones_100">100 Clones</div>
+                    </button>
+                    <button type="button" data-diff="custom" data-count="36" class="diff-btn materia-choice p-2.5 text-left">
+                        <div class="font-bold text-white text-sm uppercase" data-i18n="diff_custom">Custom</div>
+                        <div class="font-reactor text-lg text-amber-300 leading-tight" id="custom-badge-count">36 Clones</div>
+                    </button>
+                </div>
+
+                <!-- Custom Difficulty Drawer -->
+                <div id="custom-settings" class="hidden mt-3 ml-2 p-3.5 materia-window-sub">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-200" data-i18n="custom_count_label">Custom Clone Count</span>
+                        <span id="custom-slider-val" class="font-reactor text-xl font-bold text-amber-300">36</span>
+                    </div>
+                    <input id="custom-slider" type="range" min="4" max="150" value="36" class="w-full" />
+                    <div class="flex justify-between font-reactor text-sm text-slate-400 mt-1">
+                        <span>004 MIN</span>
+                        <span>075 MID</span>
+                        <span>150 MAX</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Formation Config -->
+            <div class="mb-6">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="materia-orb orb-purple"></span>
+                    <span class="text-xs font-bold uppercase tracking-widest text-amber-300" data-i18n="step3_title">3. 3D Space Formation</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5 pl-2">
+                    <button type="button" data-layout="volume" class="layout-btn materia-choice active py-2.5 px-3.5 text-left text-xs font-bold uppercase tracking-wider text-white" data-i18n="layout_volume">
+                        3D Floating Volume
+                    </button>
+                    <button type="button" data-layout="stadium" class="layout-btn materia-choice py-2.5 px-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-300" data-i18n="layout_stadium">
+                        3D Amphitheater Grid
+                    </button>
+                </div>
+            </div>
+
+            <!-- Start Command -->
+            <button id="btn-start" class="materia-choice active w-full py-3.5 px-6 text-white font-bold text-base sm:text-lg uppercase tracking-widest flex items-center justify-between border-2 border-amber-300">
+                <span class="flex items-center gap-2.5 pl-2">
+                    <span class="materia-orb orb-yellow"></span>
+                    <span data-i18n="btn_start">Start Encounter</span>
+                </span>
+                <span class="font-reactor text-2xl text-amber-300">LIMIT ▶</span>
+            </button>
         </div>
     </div>
 
     <!-- Loading Overlay -->
-    <div id="loading-overlay" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md">
-        <div class="text-center p-6">
-            <div class="w-16 h-16 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin mx-auto mb-4"></div>
-            <h3 id="loading-title" class="font-display text-xl font-bold text-white">Cloning Avatars...</h3>
-            <p id="loading-sub" class="text-sm text-slate-400 mt-1">Preparing WebGPU buffers & expressions</p>
+    <div id="loading-overlay" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/80 backdrop-blur-xs p-4">
+        <div class="materia-window p-6 max-w-sm w-full text-center">
+            <div class="flex justify-center gap-2 mb-3">
+                <span class="materia-orb orb-green animate-bounce"></span>
+                <span class="materia-orb orb-blue animate-bounce" style="animation-delay: 0.15s"></span>
+                <span class="materia-orb orb-red animate-bounce" style="animation-delay: 0.3s"></span>
+            </div>
+            <h3 id="loading-title" class="text-lg font-bold uppercase tracking-wider text-white" data-i18n="loading_title">Summoning Clones...</h3>
+            <p id="loading-sub" class="text-xs mt-1" style="color: var(--m-text-muted)" data-i18n="loading_sub">Preparing WebGPU buffers & expressions</p>
+            <div class="materia-gauge-track w-full mt-4">
+                <div class="materia-limit-fill w-full"></div>
+            </div>
         </div>
     </div>
 
-    <!-- Victory Modal -->
-    <div id="victory-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md">
-        <div class="glass-panel w-full max-w-md rounded-3xl p-8 text-center relative overflow-hidden">
-            <div class="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto mb-4 text-3xl">
-                🎯
+    <!-- Victory Modal (FF7 Battle Results Screen) -->
+    <div id="victory-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-xs">
+        <div class="materia-window w-full max-w-md p-6 sm:p-7 relative">
+            <div class="flex items-center justify-between border-b border-slate-300/30 pb-2.5 mb-4">
+                <span class="materia-title-badge" data-i18n="vic_badge">RESULTS</span>
+                <span class="font-reactor text-xl text-emerald-300" data-i18n="vic_status">TARGET FOUND</span>
             </div>
-            <h2 class="font-display text-3xl font-bold text-white mb-1">Target Located!</h2>
-            <p class="text-slate-400 text-sm mb-6">You spotted the impostor expression in the crowd.</p>
 
-            <div class="grid grid-cols-2 gap-3 mb-6">
-                <div class="p-4 rounded-2xl bg-slate-900/80 border border-white/10">
-                    <div class="text-xs text-slate-400 uppercase tracking-wider">Final Time</div>
-                    <div id="vic-time" class="font-display text-2xl font-bold text-emerald-400 mt-1">12.45s</div>
+            <div class="grid grid-cols-2 gap-3 mb-4">
+                <div class="p-3.5 materia-window-sub">
+                    <div class="text-[10px] uppercase tracking-widest font-bold" style="color: var(--m-text-muted)" data-i18n="vic_time_label">CLEAR TIME</div>
+                    <div id="vic-time" class="font-reactor text-3xl sm:text-4xl font-bold text-amber-300 mt-0.5">12.45s</div>
                 </div>
-                <div class="p-4 rounded-2xl bg-slate-900/80 border border-white/10">
-                    <div class="text-xs text-slate-400 uppercase tracking-wider">Difficulty</div>
-                    <div id="vic-diff" class="font-display text-xl font-bold text-indigo-300 mt-1">Medium (49)</div>
+                <div class="p-3.5 materia-window-sub">
+                    <div class="text-[10px] uppercase tracking-widest font-bold" style="color: var(--m-text-muted)" data-i18n="vic_rank_label">RANK / CLONES</div>
+                    <div id="vic-diff" class="font-reactor text-2xl sm:text-3xl font-bold text-sky-300 mt-1">MEDIUM (49)</div>
                 </div>
             </div>
 
-            <div class="p-3 rounded-xl bg-indigo-950/40 border border-indigo-500/20 text-xs text-indigo-200 mb-6">
-                Crowd Expression: <strong id="vic-crowd-exp" class="text-white">Happy</strong> &nbsp;|&nbsp;
-                Odd Expression: <strong id="vic-odd-exp" class="text-amber-300">Surprised</strong>
+            <div class="p-3 materia-window-sub text-xs mb-5 flex items-center justify-between">
+                <div>
+                    <span style="color: var(--m-text-muted)" data-i18n="vic_crowd_label">CROWD:</span>
+                    <strong id="vic-crowd-exp" class="text-white uppercase ml-1">HAPPY</strong>
+                </div>
+                <div>
+                    <span style="color: var(--m-text-muted)" data-i18n="vic_odd_label">ODD ONE OUT:</span>
+                    <strong id="vic-odd-exp" class="text-amber-300 uppercase ml-1">SURPRISED</strong>
+                </div>
             </div>
 
-            <div class="flex flex-col sm:flex-row gap-3">
-                <button id="btn-play-again" class="btn-glow flex-1 py-3.5 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-display font-bold text-sm transition">
-                    Play Again
+            <div class="flex flex-col sm:flex-row gap-3 pl-2">
+                <button id="btn-play-again" class="materia-choice active flex-1 py-3 px-4 text-white font-bold text-sm uppercase tracking-wider text-left pl-4" data-i18n="btn_next_round">
+                    Next Round
                 </button>
-                <button id="btn-vic-menu" class="flex-1 py-3.5 px-5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-display font-bold text-sm transition">
-                    Change Settings
+                <button id="btn-vic-menu" class="materia-choice flex-1 py-3 px-4 text-slate-200 font-bold text-sm uppercase tracking-wider text-left pl-4" data-i18n="btn_config_menu">
+                    Config Menu
                 </button>
             </div>
         </div>
@@ -324,610 +568,909 @@
         import * as THREE from 'three';
         import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
         import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-        import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
         import { VRMLoaderPlugin, VRMUtils, MToonMaterialLoaderPlugin } from '@pixiv/three-vrm';
+
+        // =========================================================================
+        // 0A. BILINGUAL LOCALIZATION SYSTEM (ENGLISH / 日本語)
+        // =========================================================================
+        const I18N = {
+            en: {
+                doc_title: 'Shogeshoge 3D · Materia UI Edition',
+                game_title: 'Shogeshoge',
+                game_subtitle: 'Equip a VRM avatar, scan the 3D crowd, and strike the clone making a different facial expression.',
+                window_label: 'Window',
+                step1_title: '1. Equip Avatar Materia (.VRM)',
+                upload_label: 'Upload Custom .VRM',
+                upload_sub: 'Override default avatar',
+                default_sub_init: 'Default Avatar · Pooling',
+                default_sub_pooled: (n) => `Default Avatar · ${n} Pooled`,
+                default_sub_ready: (n) => `Default Avatar · ${n} Clones Pooled`,
+                default_fallback_name: 'Built-in Cyber Bot (Fallback)',
+                default_fallback_sub: 'Offline / CORS Fallback Active',
+                step2_title: '2. Select Battle Rank (Clones)',
+                diff_easy: 'Easy',
+                diff_medium: 'Medium',
+                diff_hard: 'Hard',
+                diff_custom: 'Custom',
+                clones_16: '16 Clones',
+                clones_49: '49 Clones',
+                clones_100: '100 Clones',
+                clones_fmt: (n) => `${n} Clones`,
+                custom_count_label: 'Custom Clone Count',
+                step3_title: '3. 3D Space Formation',
+                layout_volume: '3D Floating Volume',
+                layout_stadium: '3D Amphitheater Grid',
+                btn_start: 'Start Encounter',
+                hud_menu: 'Escape / Menu',
+                hud_time: 'TIME',
+                hud_clones: 'CLONES',
+                hud_sense: 'SENSE MATERIA · TARGET',
+                hud_recenter: 'Recenter',
+                mob_center: 'Center',
+                ctrl_title: 'Field Controls',
+                ctrl_fly: 'Fly through clones',
+                ctrl_orbit: 'Orbit & Zoom camera',
+                ctrl_tap: 'Select odd face out',
+                loading_title: 'Summoning Clones...',
+                loading_title_n: (n) => `Summoning ${n} VRM Clones...`,
+                loading_sub: 'Preparing WebGPU buffers & expressions',
+                loading_sub_name: (name) => `Preparing ${name} expressions`,
+                vic_badge: 'BATTLE RESULTS',
+                vic_status: 'TARGET FOUND',
+                vic_time_label: 'CLEAR TIME',
+                vic_rank_label: 'RANK / CLONES',
+                vic_crowd_label: 'CROWD:',
+                vic_odd_label: 'TARGET:',
+                btn_next_round: 'Next Round',
+                btn_config_menu: 'Config Menu',
+                clue_fmt: (odd, crowd) => `Spot ${odd} among ${crowd}`,
+                penalty_fmt: (crowd) => `Same expression (${crowd})! +2.0s penalty`,
+                gpu_ready: (backend) => `● ${backend} Ready`,
+                expressions: {
+                    happy: 'HAPPY',
+                    joy: 'HAPPY',
+                    angry: 'ANGRY',
+                    sad: 'SAD',
+                    sorrow: 'SAD',
+                    surprised: 'SURPRISED',
+                    surprise: 'SURPRISED',
+                    relaxed: 'RELAXED',
+                    fun: 'RELAXED'
+                }
+            },
+            ja: {
+                doc_title: 'Shogeshoge 3D · マテリアUI版',
+                game_title: 'Shogeshoge',
+                game_subtitle: 'VRMアバターを装備し、3D空間の群衆から1体だけ違う表情のクローンを見つけ出そう！',
+                window_label: 'ウィンドウ',
+                step1_title: '1. アバターマテリア装備 (.VRM)',
+                upload_label: 'カスタム .VRM を読込',
+                upload_sub: 'デフォルトアバターを変更',
+                default_sub_init: 'デフォルト · プール準備中',
+                default_sub_pooled: (n) => `デフォルト · ${n}体 準備済`,
+                default_sub_ready: (n) => `デフォルト · ${n}体 プール完了`,
+                default_fallback_name: '内蔵サイバーボット (代替)',
+                default_fallback_sub: 'オフライン / 代替モード起動中',
+                step2_title: '2. バトルランク選択 (クローン数)',
+                diff_easy: 'イージー',
+                diff_medium: 'ノーマル',
+                diff_hard: 'ハード',
+                diff_custom: 'カスタム',
+                clones_16: '16体',
+                clones_49: '49体',
+                clones_100: '100体',
+                clones_fmt: (n) => `${n}体`,
+                custom_count_label: 'カスタムクローン数',
+                step3_title: '3. 3D空間フォーメーション',
+                layout_volume: '3D 浮遊ボリューム',
+                layout_stadium: '3D 円形スタジアム',
+                btn_start: 'エンカウント開始',
+                hud_menu: 'メニューへ戻る',
+                hud_time: 'タイム',
+                hud_clones: 'クローン数',
+                hud_sense: 'みやぶる · ターゲット',
+                hud_recenter: '視点リセット',
+                mob_center: '中央へ',
+                ctrl_title: 'フィールド操作',
+                ctrl_fly: '空間を移動する',
+                ctrl_orbit: 'カメラ回転・ズーム',
+                ctrl_tap: '違う表情をタップ',
+                loading_title: 'クローン召喚中...',
+                loading_title_n: (n) => `VRMクローン ${n}体 を召喚中...`,
+                loading_sub: 'WebGPUバッファと表情データを構築中',
+                loading_sub_name: (name) => `${name} の表情をセットアップ中`,
+                vic_badge: 'バトルリザルト',
+                vic_status: 'ターゲット発見！',
+                vic_time_label: 'クリアタイム',
+                vic_rank_label: 'ランク / クローン数',
+                vic_crowd_label: '多数派:',
+                vic_odd_label: 'ターゲット:',
+                btn_next_round: '次のラウンド',
+                btn_config_menu: '設定メニュー',
+                clue_fmt: (odd, crowd) => `「${crowd}」の中から「${odd}」を探せ！`,
+                penalty_fmt: (crowd) => `ハズレ（${crowd}）！ +2.0秒ペナルティ`,
+                gpu_ready: (backend) => `● ${backend} 準備完了`,
+                expressions: {
+                    happy: '笑顔 (HAPPY)',
+                    joy: '笑顔 (HAPPY)',
+                    angry: '怒り (ANGRY)',
+                    sad: '悲しみ (SAD)',
+                    sorrow: '悲しみ (SAD)',
+                    surprised: '驚き (SURPRISED)',
+                    surprise: '驚き (SURPRISED)',
+                    relaxed: 'リラックス (RELAXED)',
+                    fun: 'リラックス (RELAXED)'
+                }
+            }
+        };
+
+        function getLocalizedExpression(expId) {
+            if (!expId) return '';
+            const dict = I18N[state.lang].expressions;
+            return dict[expId.toLowerCase()] || expId.toUpperCase();
+        }
+
+        function applyLanguage(lang) {
+            state.lang = lang;
+            document.documentElement.lang = lang;
+            const t = I18N[lang];
+            document.title = t.doc_title;
+
+            document.querySelectorAll('[data-i18n]').forEach((el) => {
+                const key = el.getAttribute('data-i18n');
+                if (typeof t[key] === 'string') {
+                    el.textContent = t[key];
+                }
+            });
+
+            // Update custom slider badge & upload label if no custom file is loaded
+            const sliderVal = parseInt(document.getElementById('custom-slider').value, 10);
+            document.getElementById('custom-badge-count').textContent = t.clones_fmt(sliderVal);
+            if (state.vrmFileUrl === DEFAULT_VRM_URL) {
+                document.getElementById('upload-label').textContent = t.upload_label;
+            }
+
+            // Update GPU status text
+            const gpuEl = document.getElementById('menu-gpu-status');
+            if (gpuEl && state.rendererBackend) {
+                gpuEl.textContent = t.gpu_ready(state.rendererBackend);
+            }
+
+            // Update default VRM status subtitle
+            const defaultSubEl = document.getElementById('default-vrm-sub');
+            if (defaultSubEl) {
+                if (state.usingBuiltIn) {
+                    document.getElementById('default-vrm-label').textContent = t.default_fallback_name;
+                    defaultSubEl.textContent = t.default_fallback_sub;
+                } else if (state.vrmPool.length > 0) {
+                    defaultSubEl.textContent = t.default_sub_ready(state.vrmPool.length);
+                } else {
+                    defaultSubEl.textContent = t.default_sub_init;
+                }
+            }
+
+            // Update active HUD clue & victory expressions if populated
+            const oddLocalized = getLocalizedExpression(state.oddExpression);
+            const crowdLocalized = getLocalizedExpression(state.crowdExpression);
+            const clueEl = document.getElementById('clue-display');
+            if (clueEl && state.clones.length > 0) {
+                clueEl.textContent = t.clue_fmt(oddLocalized, crowdLocalized);
+            }
+            const vicCrowdEl = document.getElementById('vic-crowd-exp');
+            const vicOddEl = document.getElementById('vic-odd-exp');
+            if (vicCrowdEl) vicCrowdEl.textContent = crowdLocalized;
+            if (vicOddEl) vicOddEl.textContent = oddLocalized;
+            const vicDiffEl = document.getElementById('vic-diff');
+            if (vicDiffEl && state.clones.length > 0) {
+                const diffName = t[`diff_${state.difficulty}`] || state.difficulty.toUpperCase();
+                vicDiffEl.textContent = `${diffName} (${state.cloneCount})`;
+            }
+
+            // Highlight active language label
+            document.querySelectorAll('.lang-toggle-label').forEach((el) => {
+                el.innerHTML = lang === 'en'
+                    ? '<span class="text-white underline">EN</span> / <span class="text-slate-300">日本語</span>'
+                    : '<span class="text-slate-300">EN</span> / <span class="text-white underline">日本語</span>';
+            });
+        }
+
+        // =========================================================================
+        // 0B. MATERIA-UI RETRO WEB AUDIO SFX SYNTHESIZER
+        // =========================================================================
+        const materiaAudio = {
+            ctx: null,
+            enabled: true,
+            lastHoverTime: 0,
+            ensureCtx() {
+                if (!this.enabled) return null;
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume().catch(() => {});
+                }
+                return this.ctx;
+            },
+            playCursor() {
+                const now = performance.now();
+                if (now - this.lastHoverTime < 65) return;
+                this.lastHoverTime = now;
+                const ctx = this.ensureCtx();
+                if (!ctx) return;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(780, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1040, ctx.currentTime + 0.035);
+                gain.gain.setValueAtTime(0.05, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.045);
+            },
+            playConfirm() {
+                const ctx = this.ensureCtx();
+                if (!ctx) return;
+                const notes = [880, 1318.5];
+                notes.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    const t = ctx.currentTime + idx * 0.045;
+                    osc.frequency.setValueAtTime(freq, t);
+                    gain.gain.setValueAtTime(0.07, t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.095);
+                });
+            },
+            playError() {
+                const ctx = this.ensureCtx();
+                if (!ctx) return;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(170, ctx.currentTime);
+                osc.frequency.linearRampToValueAtTime(115, ctx.currentTime + 0.16);
+                gain.gain.setValueAtTime(0.07, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.17);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.18);
+            },
+            playVictory() {
+                const ctx = this.ensureCtx();
+                if (!ctx) return;
+                const fanfare = [523.25, 659.25, 783.99, 1046.5];
+                fanfare.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    const t = ctx.currentTime + idx * 0.075;
+                    osc.frequency.setValueAtTime(freq, t);
+                    gain.gain.setValueAtTime(0.08, t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.26);
+                });
+            }
+        };
 
         // =========================================================================
         // 1. STATE & CONFIGURATION
         // =========================================================================
+        const DEFAULT_VRM_URLS = [
+            'assets/Shogeko.vrm',
+            'https://cdn.jsdelivr.net/gh/Sasori39883522/shogeshoge@main/assets/Shogeko.vrm',
+            'https://raw.githubusercontent.com/Sasori39883522/shogeshoge/main/assets/Shogeko.vrm',
+            'https://github.com/Sasori39883522/shogeshoge/raw/refs/heads/main/assets/Shogeko.vrm'
+        ];
+        const DEFAULT_VRM_URL = DEFAULT_VRM_URLS[0];
+        const DEFAULT_VRM_NAME = 'Shogeko.vrm';
+
         const state = {
+            lang: 'en',
             isPlaying: false,
             isVictory: false,
             difficulty: 'easy',
             cloneCount: 16,
-            layoutMode: 'volume', // 'volume' or 'stadium'
-            vrmFileUrl: null,
-            vrmFileName: null,
-            usingBuiltIn: true,
+            layoutMode: 'volume',
+            vrmFileUrl: DEFAULT_VRM_URL,
+            vrmFileName: DEFAULT_VRM_NAME,
+            usingBuiltIn: false,
             startTime: 0,
             penaltySeconds: 0,
-            elapsedSeconds: 0,
-            targetIndex: -1,
-            crowdExpression: '',
-            oddExpression: '',
-            clones: [], // { root, headBone, vrm, isTarget, basePos, phase }
-            vrmPool: [], // Preloaded VRM instances ready for instant reuse
-            vrmPoolUrl: null,
-            vrmPreloadPromise: null,
-            vrmAvailableExpressions: [],
+            clones: [], // { root, vrm, isOdd, basePos, phase, hitbox, assignedExpression }
+            oddIndex: -1,
+            crowdExpression: 'happy',
+            oddExpression: 'surprised',
             keysPressed: {},
-            mobileMove: { forward: false, backward: false, left: false, right: false }
+            rendererBackend: 'WebGPU',
+            vrmPool: [],
+            vrmPoolUrl: null,
+            vrmCachedBuffer: null,
+            vrmAvailableExpressions: [],
+            vrmPreloadPromise: null
         };
 
-        // Main, easily distinguishable VRM facial expressions (omitting subtle mouth shapes)
+        // High-contrast, unmistakable facial expressions
         const EXPRESSION_POOL = [
             { id: 'happy', label: 'Happy / Smiling' },
-            { id: 'angry', label: 'Angry / Furious' },
-            { id: 'sad', label: 'Sad / Sorrows' },
+            { id: 'angry', label: 'Angry / Frowning' },
+            { id: 'sad', label: 'Sad / Teary' },
             { id: 'surprised', label: 'Surprised / Shocked' },
-            { id: 'relaxed', label: 'Relaxed / Smug' },
-            // { id: 'blink', label: 'Eyes Closed' }
+            { id: 'relaxed', label: 'Relaxed / Smug' }
         ];
 
         // =========================================================================
-        // 2. THREE.JS WEBGPU RENDERER & SCENE SETUP
+        // 2. THREE.JS WEBGPU SCENE, ANIME SKY & LIGHTING
         // =========================================================================
-        let renderer, scene, camera, controls;
-        let raycaster = new THREE.Raycaster();
-        let pointer = new THREE.Vector2();
-        let clock = new THREE.Clock();
-        let clonesGroup = new THREE.Group();
-        let selectionRing = null;
-        let particlesMesh = null;
+        let scene, camera, renderer, controls, raycaster, pointerDownPos;
+        let activeGroup = new THREE.Group();
+        let particlesMesh;
+        const clock = new THREE.Clock();
+
+        // Shared 3-step cel-shading gradient map (RGBAFormat for WebGPU compatibility)
+        let toonGradientTexture = null;
+        function getToonGradientMap() {
+            if (toonGradientTexture) return toonGradientTexture;
+            const data = new Uint8Array([
+                120, 120, 140, 255,
+                205, 205, 220, 255,
+                255, 255, 255, 255
+            ]);
+            const tex = new THREE.DataTexture(data, 3, 1, THREE.RGBAFormat);
+            tex.minFilter = THREE.NearestFilter;
+            tex.magFilter = THREE.NearestFilter;
+            tex.generateMipmaps = false;
+            tex.needsUpdate = true;
+            toonGradientTexture = tex;
+            return tex;
+        }
+
+        function createAnimeSkyTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+            const grad = ctx.createLinearGradient(0, 0, 0, 512);
+            grad.addColorStop(0.0, '#10194e');
+            grad.addColorStop(0.32, '#24479e');
+            grad.addColorStop(0.62, '#6c7ee1');
+            grad.addColorStop(0.84, '#e39ec1');
+            grad.addColorStop(1.0, '#ffd6ba');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 512, 512);
+
+            // Stylized soft anime clouds near horizon
+            ctx.fillStyle = 'rgba(255, 245, 250, 0.22)';
+            for (let i = 0; i < 18; i++) {
+                const cx = (i * 97) % 512;
+                const cy = 330 + (i % 5) * 24;
+                const rx = 50 + (i % 4) * 25;
+                const ry = 10 + (i % 3) * 5;
+                ctx.beginPath();
+                ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+        }
 
         async function initThree() {
             const container = document.getElementById('canvas-container');
 
-            // Initialize WebGPURenderer (automatically falls back to WebGL2 if WebGPU is unavailable)
-            renderer = new THREE.WebGPURenderer({ antialias: true, powerPreference: 'high-performance' });
-            await renderer.init();
+            scene = new THREE.Scene();
+            scene.background = createAnimeSkyTexture();
+            scene.fog = new THREE.FogExp2(0x4b5ea8, 0.011);
+
+            camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 300);
+            camera.position.set(0, 2.2, 16);
+
+            // Initialize WebGPU Renderer with graceful fallback
+            try {
+                if (THREE.WebGPURenderer) {
+                    renderer = new THREE.WebGPURenderer({ antialias: true, powerPreference: 'high-performance' });
+                    await renderer.init();
+                    state.rendererBackend = renderer.backend?.isWebGPUBackend ? 'WebGPU' : 'WebGL2 Fallback';
+                } else {
+                    throw new Error('WebGPURenderer not found');
+                }
+            } catch (err) {
+                console.warn('WebGPU init fallback to WebGLRenderer:', err);
+                renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+                state.rendererBackend = 'WebGL2';
+            }
 
             renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
             renderer.setSize(window.innerWidth, window.innerHeight);
             renderer.toneMapping = THREE.ACESFilmicToneMapping;
-            renderer.toneMappingExposure = 1.1;
+            renderer.toneMappingExposure = 1.08;
             container.appendChild(renderer.domElement);
 
-            // Detect backend type for UI badge
-            const isWebGPU = renderer.backend && renderer.backend.isWebGPUBackend;
-            const badgeText = isWebGPU ? 'WebGPU Active' : 'WebGL2 Fallback';
-            document.getElementById('renderer-badge').textContent = badgeText;
-            document.getElementById('menu-gpu-status').textContent = `● ${badgeText}`;
+            // Update GPU status badges
+            document.getElementById('renderer-badge').textContent = state.rendererBackend;
+            document.getElementById('menu-gpu-status').textContent = I18N[state.lang].gpu_ready(state.rendererBackend);
 
-            // Scene
-            scene = new THREE.Scene();
-            scene.background = new THREE.Color(0x1b264f);
-            scene.fog = new THREE.FogExp2(0x2b3668, 0.011);
+            // Anime 3-point + Hemisphere lighting
+            const hemiLight = new THREE.HemisphereLight(0xbae6fd, 0xf9a8d4, 1.35);
+            scene.add(hemiLight);
 
-            // Camera
-            camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 250);
-            camera.position.set(0, 2.5, 11);
+            const sunLight = new THREE.DirectionalLight(0xfff5e4, 2.1);
+            sunLight.position.set(8, 16, 14);
+            scene.add(sunLight);
 
-            // OrbitControls for smooth mouse & touch navigation
+            const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.15);
+            rimLight.position.set(-10, 8, -12);
+            scene.add(rimLight);
+
+            const bounceLight = new THREE.DirectionalLight(0xf472b6, 0.65);
+            bounceLight.position.set(0, -10, 8);
+            scene.add(bounceLight);
+
+            // Pastel spatial stage grid
+            const gridHelper = new THREE.GridHelper(64, 32, 0xf472b6, 0x3b4d9b);
+            gridHelper.position.y = -7;
+            gridHelper.material.transparent = true;
+            gridHelper.material.opacity = 0.25;
+            scene.add(gridHelper);
+
+            createFloatingParticles();
+            scene.add(activeGroup);
+
+            // OrbitControls
             controls = new OrbitControls(camera, renderer.domElement);
             controls.enableDamping = true;
             controls.dampingFactor = 0.06;
-            controls.maxDistance = 60;
-            controls.minDistance = 0.8;
-            controls.target.set(0, 1.2, 0);
+            controls.maxDistance = 65;
+            controls.minDistance = 1.5;
+            controls.target.set(0, 0, 0);
 
-            // Anime-style lighting: sky/ground hemisphere, warm golden key, cool cyan rim & magenta bounce
-            const hemiLight = new THREE.HemisphereLight(0xa5d8ff, 0xfbcfe8, 1.35);
-            hemiLight.position.set(0, 30, 0);
-            scene.add(hemiLight);
+            raycaster = new THREE.Raycaster();
+            pointerDownPos = new THREE.Vector2();
 
-            const keyLight = new THREE.DirectionalLight(0xfff5e4, 2.4);
-            keyLight.position.set(10, 18, 14);
-            scene.add(keyLight);
-
-            const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.7);
-            rimLight.position.set(-12, 8, -12);
-            scene.add(rimLight);
-
-            const bounceLight = new THREE.DirectionalLight(0xf472b6, 1.1);
-            bounceLight.position.set(0, -10, 10);
-            scene.add(bounceLight);
-
-            // Stylized anime sky dome, pastel stage grid & floating sakura/sparkle motes
-            createEnvironment();
-
-            scene.add(clonesGroup);
-
-            // Target highlight ring (shown on victory)
-            const ringGeo = new THREE.RingGeometry(0.45, 0.55, 32);
-            const ringMat = new THREE.MeshBasicMaterial({ color: 0x34d399, side: THREE.DoubleSide });
-            selectionRing = new THREE.Mesh(ringGeo, ringMat);
-            selectionRing.visible = false;
-            scene.add(selectionRing);
-
-            // Event Listeners
             window.addEventListener('resize', onWindowResize);
-            setupInputHandlers();
+            setupPointerSelection();
+            setupNavigationInputs();
 
-            // Start render loop
-            renderer.setAnimationLoop(animate);
+            animate();
         }
 
-        function createEnvironment() {
-            // Stylized Anime Twilight-Sunset Sky Dome using canvas gradient texture
-            const skyCanvas = document.createElement('canvas');
-            skyCanvas.width = 32;
-            skyCanvas.height = 512;
-            const ctx = skyCanvas.getContext('2d');
-            const grad = ctx.createLinearGradient(0, 0, 0, 512);
-            grad.addColorStop(0.0, '#0f172a');   // Deep zenith indigo
-            grad.addColorStop(0.32, '#1e3a8a');  // Vibrant anime royal blue
-            grad.addColorStop(0.55, '#4f46e5');  // Crisp periwinkle
-            grad.addColorStop(0.74, '#ec4899');  // Magenta twilight band
-            grad.addColorStop(0.88, '#fda4af');  // Warm pastel sakura horizon
-            grad.addColorStop(1.0, '#fef08a');   // Soft golden horizon glow
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, 32, 512);
-
-            const skyTex = new THREE.CanvasTexture(skyCanvas);
-            skyTex.colorSpace = THREE.SRGBColorSpace;
-            const skyDome = new THREE.Mesh(
-                new THREE.SphereGeometry(140, 32, 24),
-                new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })
-            );
-            scene.add(skyDome);
-
-            // Stylized pastel grid floor
-            const gridHelper = new THREE.GridHelper(90, 45, 0xf472b6, 0x6366f1);
-            gridHelper.position.y = -4;
-            gridHelper.material.transparent = true;
-            gridHelper.material.opacity = 0.28;
-            scene.add(gridHelper);
-
-            // Floating anime light motes / sakura sparkles
-            const particleCount = 450;
-            const positions = new Float32Array(particleCount * 3);
-            for (let i = 0; i < particleCount * 3; i += 3) {
+        function createFloatingParticles() {
+            const count = 260;
+            const geom = new THREE.BufferGeometry();
+            const positions = new Float32Array(count * 3);
+            for (let i = 0; i < count * 3; i += 3) {
                 positions[i] = (Math.random() - 0.5) * 65;
                 positions[i + 1] = (Math.random() - 0.5) * 42;
                 positions[i + 2] = (Math.random() - 0.5) * 65;
             }
-            const geo = new THREE.BufferGeometry();
-            geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
             const mat = new THREE.PointsMaterial({
-                color: 0xfde047,
-                size: 0.18,
+                color: 0xfef08a,
+                size: 0.22,
                 transparent: true,
-                opacity: 0.75
+                opacity: 0.72
             });
-            particlesMesh = new THREE.Points(geo, mat);
+            particlesMesh = new THREE.Points(geom, mat);
             scene.add(particlesMesh);
         }
 
         // =========================================================================
-        // 3. BUILT-IN PROCEDURAL EXPRESSIVE BOT (FOR INSTANT PLAY WITHOUT VRM)
+        // 3. BUILT-IN PROCEDURAL EXPRESSIVE AVATAR (FALLBACK)
         // =========================================================================
-        let sharedToonGradient = null;
-        function getToonGradientMap() {
-            if (!sharedToonGradient) {
-                // Use 4-channel RGBAFormat for full WebGPU texture binding compatibility
-                const rgba = new Uint8Array([
-                    110, 110, 110, 255,
-                    195, 195, 195, 255,
-                    255, 255, 255, 255
-                ]);
-                sharedToonGradient = new THREE.DataTexture(rgba, 3, 1, THREE.RGBAFormat);
-                sharedToonGradient.minFilter = THREE.NearestFilter;
-                sharedToonGradient.magFilter = THREE.NearestFilter;
-                sharedToonGradient.generateMipmaps = false;
-                sharedToonGradient.needsUpdate = true;
-            }
-            return sharedToonGradient;
-        }
-
         function createBuiltInAvatar(expressionId) {
-            const root = new THREE.Group();
-            const gradientMap = getToonGradientMap();
+            const group = new THREE.Group();
+            const gradMap = getToonGradientMap();
 
-            // Materials using WebGPU-compatible MeshToonMaterial
-            const headMat = new THREE.MeshToonMaterial({ color: 0xf8fafc, gradientMap });
-            const visorMat = new THREE.MeshToonMaterial({ color: 0x0f172a, gradientMap });
-            const accentMat = new THREE.MeshToonMaterial({ color: 0x6366f1, gradientMap });
-            const glowMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-            const blushMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.0 });
+            const headMat = new THREE.MeshToonMaterial({ color: 0xf8fafc, gradientMap: gradMap });
+            const visorMat = new THREE.MeshToonMaterial({ color: 0x0f172a, gradientMap: gradMap });
+            const bodyMat = new THREE.MeshToonMaterial({ color: 0x38bdf8, gradientMap: gradMap });
+            const accentMat = new THREE.MeshToonMaterial({ color: 0xf472b6, gradientMap: gradMap });
 
-            if (expressionId === 'angry') glowMat.color.setHex(0xf43f5e);
-            if (expressionId === 'happy') glowMat.color.setHex(0x34d399);
-            if (expressionId === 'surprised') glowMat.color.setHex(0xfbbf24);
-            if (expressionId === 'sad') glowMat.color.setHex(0x60a5fa);
+            // Head
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.55, 28, 28), headMat);
+            head.position.y = 0.45;
+            group.add(head);
 
-            // Head Capsule / Sphere
-            const headGroup = new THREE.Group();
-            headGroup.position.set(0, 1.35, 0);
-            root.add(headGroup);
-
-            const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.36, 28, 24), headMat);
-            headGroup.add(headMesh);
-
-            // Visor Face Screen
-            const visor = new THREE.Mesh(new THREE.SphereGeometry(0.33, 24, 20, 0, Math.PI * 2, 0, Math.PI * 0.55), visorMat);
+            // Visor screen
+            const visor = new THREE.Mesh(new THREE.SphereGeometry(0.47, 24, 24, 0, Math.PI * 2, 0, Math.PI * 0.55), visorMat);
             visor.rotation.x = Math.PI * 0.48;
-            visor.position.z = 0.055;
-            headGroup.add(visor);
+            visor.position.set(0, 0.47, 0.14);
+            group.add(visor);
 
-            // Ear Pods
-            const earGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.08, 16);
-            earGeo.rotateZ(Math.PI / 2);
-            const leftEar = new THREE.Mesh(earGeo, accentMat);
-            leftEar.position.set(-0.36, 0, 0);
-            const rightEar = new THREE.Mesh(earGeo, accentMat);
-            rightEar.position.set(0.36, 0, 0);
-            headGroup.add(leftEar, rightEar);
+            // Ears
+            const earGeom = new THREE.CylinderGeometry(0.14, 0.14, 0.12, 16);
+            earGeom.rotateZ(Math.PI / 2);
+            const leftEar = new THREE.Mesh(earGeom, accentMat);
+            leftEar.position.set(-0.56, 0.45, 0);
+            const rightEar = new THREE.Mesh(earGeom, accentMat);
+            rightEar.position.set(0.56, 0.45, 0);
+            group.add(leftEar, rightEar);
 
             // Antenna
-            const antStem = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.02, 0.22, 8), accentMat);
-            antStem.position.set(0, 0.44, 0);
-            const antOrb = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 12), glowMat);
-            antOrb.position.set(0, 0.56, 0);
-            headGroup.add(antStem, antOrb);
+            const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.25, 8), accentMat);
+            stem.position.set(0, 1.08, 0);
+            const tip = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+            tip.position.set(0, 1.22, 0);
+            group.add(stem, tip);
 
-            // Torso Bust
-            const body = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 0.45, 20), accentMat);
-            body.position.set(0, 0.82, 0);
-            root.add(body);
+            // Torso
+            const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.42, 12, 20), bodyMat);
+            body.position.y = -0.35;
+            group.add(body);
 
-            // Facial Features (Eyes, Brows, Mouth) placed on front of visor (+Z)
-            const faceZ = 0.365;
-            const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.048, 16, 16), glowMat);
-            const rightEye = new THREE.Mesh(new THREE.SphereGeometry(0.048, 16, 16), glowMat);
-            leftEye.position.set(-0.12, 0.04, faceZ);
-            rightEye.position.set(0.12, 0.04, faceZ);
+            // Expressive Face Canvas Texture
+            const faceCanvas = document.createElement('canvas');
+            faceCanvas.width = 256;
+            faceCanvas.height = 128;
+            const ctx = faceCanvas.getContext('2d');
+            drawRobotExpression(ctx, expressionId);
 
-            // Eyebrows
-            const browGeo = new THREE.BoxGeometry(0.11, 0.022, 0.02);
-            const leftBrow = new THREE.Mesh(browGeo, glowMat);
-            const rightBrow = new THREE.Mesh(browGeo, glowMat);
-            leftBrow.position.set(-0.12, 0.12, faceZ);
-            rightBrow.position.set(0.12, 0.12, faceZ);
+            const faceTex = new THREE.CanvasTexture(faceCanvas);
+            faceTex.colorSpace = THREE.SRGBColorSpace;
+            const facePlane = new THREE.Mesh(
+                new THREE.PlaneGeometry(0.68, 0.34),
+                new THREE.MeshBasicMaterial({ map: faceTex, transparent: true })
+            );
+            facePlane.position.set(0, 0.47, 0.56);
+            group.add(facePlane);
 
-            // Mouth
-            let mouth;
-            if (expressionId === 'happy') {
-                // Curved upward smile
-                mouth = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.016, 10, 20, Math.PI), glowMat);
-                mouth.rotation.z = Math.PI;
-                mouth.position.set(0, -0.05, faceZ + 0.01);
-                leftEye.scale.set(1.1, 0.55, 0.6);
-                rightEye.scale.set(1.1, 0.55, 0.6);
-                leftBrow.position.y += 0.02;
-                rightBrow.position.y += 0.02;
-            } else if (expressionId === 'angry') {
-                // Frown + slanted brows
-                mouth = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.016, 10, 20, Math.PI), glowMat);
-                mouth.position.set(0, -0.10, faceZ + 0.01);
-                leftBrow.rotation.z = -0.45;
-                rightBrow.rotation.z = 0.45;
-                leftBrow.position.y -= 0.02;
-                rightBrow.position.y -= 0.02;
-                leftEye.scale.set(1, 0.7, 0.6);
-                rightEye.scale.set(1, 0.7, 0.6);
-            } else if (expressionId === 'sad') {
-                // Droopy brows & frown
-                mouth = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.015, 10, 20, Math.PI), glowMat);
-                mouth.position.set(0, -0.10, faceZ + 0.01);
-                leftBrow.rotation.z = 0.4;
-                rightBrow.rotation.z = -0.4;
-                leftEye.scale.set(0.9, 0.75, 0.6);
-                rightEye.scale.set(0.9, 0.75, 0.6);
-            } else if (expressionId === 'surprised') {
-                // Wide eyes + O mouth
-                mouth = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.015, 12, 24), glowMat);
-                mouth.position.set(0, -0.08, faceZ + 0.01);
-                leftEye.scale.set(1.3, 1.3, 0.6);
-                rightEye.scale.set(1.3, 1.3, 0.6);
-                leftBrow.position.y += 0.04;
-                rightBrow.position.y += 0.04;
-            } else if (expressionId === 'blink') {
-                // Closed flat line eyes + tiny cat mouth
-                leftEye.scale.set(1.2, 0.15, 0.6);
-                rightEye.scale.set(1.2, 0.15, 0.6);
-                mouth = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.016, 0.02), glowMat);
-                mouth.position.set(0, -0.07, faceZ + 0.01);
-            } else if (expressionId === 'aa' || expressionId === 'oh') {
-                // Open singing/shouting mouth
-                const rX = expressionId === 'aa' ? 0.065 : 0.042;
-                const rY = expressionId === 'aa' ? 0.075 : 0.055;
-                mouth = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 16), glowMat);
-                mouth.scale.set(rX, rY, 0.02);
-                mouth.position.set(0, -0.075, faceZ + 0.01);
+            return group;
+        }
+
+        function drawRobotExpression(ctx, exp) {
+            ctx.clearRect(0, 0, 256, 128);
+            ctx.strokeStyle = '#38bdf8';
+            ctx.fillStyle = '#38bdf8';
+            ctx.lineWidth = 8;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            if (exp === 'happy') {
+                ctx.beginPath(); ctx.arc(82, 54, 18, Math.PI, 0); ctx.stroke();
+                ctx.beginPath(); ctx.arc(174, 54, 18, Math.PI, 0); ctx.stroke();
+                ctx.beginPath(); ctx.arc(128, 74, 24, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+            } else if (exp === 'angry') {
+                ctx.strokeStyle = '#fb7185';
+                ctx.fillStyle = '#fb7185';
+                ctx.beginPath(); ctx.moveTo(62, 36); ctx.lineTo(102, 50); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(194, 36); ctx.lineTo(154, 50); ctx.stroke();
+                ctx.beginPath(); ctx.arc(82, 58, 9, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(174, 58, 9, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.moveTo(100, 94); ctx.lineTo(114, 84); ctx.lineTo(128, 94); ctx.lineTo(142, 84); ctx.lineTo(156, 94); ctx.stroke();
+            } else if (exp === 'sad') {
+                ctx.strokeStyle = '#93c5fd';
+                ctx.fillStyle = '#93c5fd';
+                ctx.beginPath(); ctx.moveTo(62, 48); ctx.lineTo(102, 36); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(194, 48); ctx.lineTo(154, 36); ctx.stroke();
+                ctx.beginPath(); ctx.arc(82, 58, 9, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(174, 58, 9, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(128, 102, 20, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke();
+            } else if (exp === 'surprised') {
+                ctx.strokeStyle = '#fde047';
+                ctx.beginPath(); ctx.arc(82, 50, 14, 0, Math.PI * 2); ctx.stroke();
+                ctx.beginPath(); ctx.arc(174, 50, 14, 0, Math.PI * 2); ctx.stroke();
+                ctx.beginPath(); ctx.ellipse(128, 88, 14, 18, 0, 0, Math.PI * 2); ctx.stroke();
             } else {
-                // Relaxed / Smug
-                leftEye.scale.set(1.15, 0.35, 0.6);
-                rightEye.scale.set(1.15, 0.35, 0.6);
-                mouth = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.018, 0.02), glowMat);
-                mouth.rotation.z = 0.15;
-                mouth.position.set(0.01, -0.07, faceZ + 0.01);
+                // relaxed / smug
+                ctx.strokeStyle = '#4ade80';
+                ctx.beginPath(); ctx.moveTo(64, 52); ctx.lineTo(100, 52); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(156, 52); ctx.lineTo(192, 52); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(106, 84); ctx.quadraticCurveTo(132, 92, 152, 78); ctx.stroke();
             }
-
-            headGroup.add(leftEye, rightEye, leftBrow, rightBrow, mouth);
-
-            return { root, headBone: headGroup, vrm: null };
         }
 
         // =========================================================================
-        // 4. VRM LOADING & CLONING PIPELINE
+        // 4. VRM LOADING, ORIENTATION DETECTION, OBJECT POOLING & MORPH BAKING
         // =========================================================================
         function createWebGPUCompatibleVRMPlugin(parser) {
-            // Use Three.js WebGPU-compatible MeshToonMaterial for cel-shaded VRM rendering
             const mtoonPlugin = new MToonMaterialLoaderPlugin(parser, {
-                materialType: THREE.MeshToonMaterial
+                materialType: THREE.MeshStandardMaterial
             });
             return new VRMLoaderPlugin(parser, {
                 mtoonMaterialPlugin: mtoonPlugin
             });
         }
 
-        function disposeVrmPool() {
-            state.vrmPool.forEach(item => {
-                if (item.vrm && item.vrm.scene) {
-                    VRMUtils.deepDispose(item.vrm.scene);
-                }
-            });
-            state.vrmPool = [];
-            state.vrmPoolUrl = null;
-            state.vrmAvailableExpressions = [];
-        }
+        function detectAndNormalizeVrmOrientation(vrm) {
+            const wrapper = new THREE.Group();
+            wrapper.add(vrm.scene);
 
-        async function buildPreparedVrmInstance(loader, url) {
-            const gltf = await loader.loadAsync(url);
-            const vrm = gltf.userData.vrm;
-            if (!vrm) {
-                throw new Error('Parsed file did not contain valid VRM data.');
-            }
+            // Standard VRM 0.x normalization first
+            VRMUtils.rotateVRM0(vrm);
+            vrm.scene.updateMatrixWorld(true);
 
-            // Preserve original SkinnedMesh skeletons & morphAttributes intact
-            normalizeVrmForwardOrientation(vrm);
+            // Inspect humanoid bones (head -> eyes or foot -> toes) to detect true face forward axis
+            let forwardVec = new THREE.Vector3(0, 0, 1);
+            const humanoid = vrm.humanoid;
+            if (humanoid) {
+                const headNode = humanoid.getNormalizedBoneNode('head') || humanoid.getRawBoneNode('head');
+                const leftEye = humanoid.getNormalizedBoneNode('leftEye') || humanoid.getRawBoneNode('leftEye');
+                const rightEye = humanoid.getNormalizedBoneNode('rightEye') || humanoid.getRawBoneNode('rightEye');
 
-            const gradientMap = getToonGradientMap();
-            vrm.scene.traverse((child) => {
-                if (child.isMesh) {
-                    if (child.geometry && child.geometry.morphAttributes && child.geometry.morphAttributes.position) {
-                        child.updateMorphTargets();
-                        // Store pristine base vertex positions for guaranteed CPU+GPU morph deformation
-                        const posAttr = child.geometry.attributes.position;
-                        if (posAttr && !child.userData.basePositions) {
-                            child.userData.basePositions = new Float32Array(posAttr.array);
+                if (headNode && (leftEye || rightEye)) {
+                    const headPos = new THREE.Vector3();
+                    headNode.getWorldPosition(headPos);
+                    const eyePos = new THREE.Vector3();
+                    if (leftEye && rightEye) {
+                        const lPos = new THREE.Vector3();
+                        const rPos = new THREE.Vector3();
+                        leftEye.getWorldPosition(lPos);
+                        rightEye.getWorldPosition(rPos);
+                        eyePos.addVectors(lPos, rPos).multiplyScalar(0.5);
+                    } else {
+                        (leftEye || rightEye).getWorldPosition(eyePos);
+                    }
+                    const diff = eyePos.sub(headPos);
+                    diff.y = 0;
+                    if (diff.lengthSq() > 1e-6) {
+                        forwardVec.copy(diff.normalize());
+                    }
+                } else {
+                    const leftFoot = humanoid.getNormalizedBoneNode('leftFoot') || humanoid.getRawBoneNode('leftFoot');
+                    const leftToes = humanoid.getNormalizedBoneNode('leftToes') || humanoid.getRawBoneNode('leftToes');
+                    if (leftFoot && leftToes) {
+                        const fPos = new THREE.Vector3();
+                        const tPos = new THREE.Vector3();
+                        leftFoot.getWorldPosition(fPos);
+                        leftToes.getWorldPosition(tPos);
+                        const diff = tPos.sub(fPos);
+                        diff.y = 0;
+                        if (diff.lengthSq() > 1e-6) {
+                            forwardVec.copy(diff.normalize());
                         }
                     }
-                    if (child.material) {
-                        const mats = Array.isArray(child.material) ? child.material : [child.material];
-                        mats.forEach((mat) => {
-                            if (mat.isMeshToonMaterial && !mat.gradientMap) {
-                                mat.gradientMap = gradientMap;
-                            }
-                            mat.needsUpdate = true;
+                }
+            }
+
+            // Rotate wrapper so detected face forward vector points directly along +Z
+            const angleToPlusZ = Math.atan2(forwardVec.x, forwardVec.z);
+            wrapper.rotation.y = -angleToPlusZ;
+            wrapper.updateMatrixWorld(true);
+            return wrapper;
+        }
+
+        function relaxVrmArms(vrm) {
+            if (!vrm.humanoid) return;
+            const leftUpperArm = vrm.humanoid.getNormalizedBoneNode('leftUpperArm');
+            const rightUpperArm = vrm.humanoid.getNormalizedBoneNode('rightUpperArm');
+            if (leftUpperArm) leftUpperArm.rotation.z = 1.15;
+            if (rightUpperArm) rightUpperArm.rotation.z = -1.15;
+        }
+
+        function buildPreparedVrmInstance(gltf) {
+            const vrm = gltf.userData.vrm;
+            const wrapper = detectAndNormalizeVrmOrientation(vrm);
+            relaxVrmArms(vrm);
+
+            // Store pristine base vertex positions for guaranteed CPU/WebGPU morph baking
+            const baseMeshData = [];
+
+            vrm.scene.traverse((child) => {
+                if (child.isMesh) {
+                    child.frustumCulled = false;
+                    const mats = Array.isArray(child.material) ? child.material : [child.material];
+                    mats.forEach((m) => {
+                        if (!m) return;
+                        // Ensure matte anime shading without metallic black reflections
+                        if ('roughness' in m) m.roughness = 0.92;
+                        if ('metalness' in m) m.metalness = 0.0;
+                        // Prevent black vertex color multiplication if glTF has dark COLOR_0
+                        if (m.vertexColors && !child.geometry?.attributes?.color) {
+                            m.vertexColors = false;
+                        }
+                        // Fix overlapping transparent face layers (eyelashes, brows, iris, blush)
+                        if (m.transparent) {
+                            m.depthWrite = false;
+                            if (m.alphaTest === 0) m.alphaTest = 0.05;
+                        }
+                        // Ensure base color is never accidentally zeroed out when a map is present
+                        if (m.map && m.color && m.color.r === 0 && m.color.g === 0 && m.color.b === 0) {
+                            m.color.setHex(0xffffff);
+                        }
+                        m.needsUpdate = true;
+                    });
+
+                    const posAttr = child.geometry?.attributes?.position;
+                    const morphPos = child.geometry?.morphAttributes?.position;
+                    if (posAttr && morphPos && morphPos.length > 0) {
+                        baseMeshData.push({
+                            mesh: child,
+                            basePositions: new Float32Array(posAttr.array),
+                            morphPositions: morphPos.map((attr) => new Float32Array(attr.array))
                         });
                     }
                 }
             });
 
-            if (vrm.humanoid) {
-                const leftUpperArm = vrm.humanoid.getNormalizedBoneNode('leftUpperArm');
-                const rightUpperArm = vrm.humanoid.getNormalizedBoneNode('rightUpperArm');
-                if (leftUpperArm) leftUpperArm.rotation.z = 1.15;
-                if (rightUpperArm) rightUpperArm.rotation.z = -1.15;
-            }
+            // Center & scale consistently
+            const box = new THREE.Box3().setFromObject(wrapper);
+            const size = new THREE.Vector3();
+            box.getSize(size);
+            const maxDim = Math.max(size.x, size.y, size.z) || 1;
+            const scaleFactor = 1.85 / maxDim;
+            wrapper.scale.setScalar(scaleFactor);
 
-            const headBone = vrm.humanoid ? vrm.humanoid.getNormalizedBoneNode('head') : null;
-            return { vrm, headBone };
+            const center = new THREE.Vector3();
+            box.getCenter(center);
+            wrapper.position.set(-center.x * scaleFactor, -center.y * scaleFactor, -center.z * scaleFactor);
+
+            const rootContainer = new THREE.Group();
+            rootContainer.add(wrapper);
+
+            return {
+                root: rootContainer,
+                vrm,
+                baseMeshData
+            };
         }
 
-        function preloadVrmPool(url, targetCount = 16) {
-            if (state.vrmPoolUrl !== url) {
-                disposeVrmPool();
-                state.vrmPoolUrl = url;
-            }
+        function bakeMorphTargetsFromInfluences(prepared) {
+            if (!prepared || !prepared.baseMeshData) return;
+            for (const entry of prepared.baseMeshData) {
+                const { mesh, basePositions, morphPositions } = entry;
+                const influences = mesh.morphTargetInfluences;
+                const posAttr = mesh.geometry?.attributes?.position;
+                if (!influences || !posAttr) continue;
 
-            const needed = Math.max(0, targetCount - state.vrmPool.length);
-            if (needed === 0) return Promise.resolve();
+                const dst = posAttr.array;
+                dst.set(basePositions);
 
-            const statusEl = document.getElementById('upload-label');
-            const loader = new GLTFLoader();
-            loader.register((parser) => createWebGPUCompatibleVRMPlugin(parser));
-
-            const task = (async () => {
-                try {
-                    const batchSize = 6;
-                    for (let i = 0; i < needed; i += batchSize) {
-                        if (state.vrmPoolUrl !== url) return; // Aborted by newer upload
-                        const count = Math.min(batchSize, needed - i);
-                        const batch = await Promise.all(
-                            Array.from({ length: count }, () => buildPreparedVrmInstance(loader, url))
-                        );
-                        if (state.vrmPoolUrl !== url) return;
-
-                        state.vrmPool.push(...batch);
-                        if (state.vrmAvailableExpressions.length === 0 && batch[0].vrm.expressionManager) {
-                            const probeVrm = batch[0].vrm;
-                            const expMgr = probeVrm.expressionManager;
-                            const expMap = expMgr.expressionMap || {};
-
-                            // Collect all meshes that have morphTargetInfluences (integer-indexed blendshapes)
-                            const morphMeshes = [];
-                            probeVrm.scene.traverse((child) => {
-                                if (child.isMesh && child.morphTargetInfluences && child.morphTargetInfluences.length > 0) {
-                                    morphMeshes.push(child);
-                                }
-                            });
-
-                            // Probe each expression by actually applying it and reading the resulting
-                            // integer-indexed morphTargetInfluences vector across all face meshes
-                            const seenSignatures = new Set();
-                            state.vrmAvailableExpressions = Object.keys(expMap).filter((key) => {
-                                Object.keys(expMap).forEach((k) => expMgr.setValue(k, 0));
-                                morphMeshes.forEach((m) => m.morphTargetInfluences.fill(0));
-
-                                expMgr.setValue(key, 1.0);
-                                expMgr.update();
-
-                                const activeIndices = [];
-                                morphMeshes.forEach((m, mIdx) => {
-                                    for (let idx = 0; idx < m.morphTargetInfluences.length; idx++) {
-                                        const w = m.morphTargetInfluences[idx];
-                                        if (Math.abs(w) > 0.01) {
-                                            activeIndices.push(`${mIdx}:${idx}=${w.toFixed(2)}`);
-                                        }
-                                    }
-                                });
-
-                                const sig = activeIndices.join('|');
-                                if (!sig || seenSignatures.has(sig)) return false;
-                                seenSignatures.add(sig);
-                                return true;
-                            });
-
-                            // Reset probe VRM back to neutral
-                            Object.keys(expMap).forEach((k) => expMgr.setValue(k, 0));
-                            morphMeshes.forEach((m) => m.morphTargetInfluences.fill(0));
-                            expMgr.update();
-                        }
-
-                        if (!state.isPlaying && state.vrmFileName) {
-                            statusEl.textContent = `${state.vrmFileName} (${state.vrmPool.length} pooled)`;
-                        }
-                    }
-                    if (!state.isPlaying && state.vrmFileName && state.vrmPoolUrl === url) {
-                        statusEl.textContent = `${state.vrmFileName} ✓ (${state.vrmPool.length} ready)`;
-                    }
-                } catch (err) {
-                    console.error('VRM Preload Error:', err);
-                    if (state.vrmPoolUrl === url) {
-                        showToast(`VRM preload error: ${err.message || 'Invalid VRM'}`, true);
+                const count = Math.min(influences.length, morphPositions.length);
+                for (let m = 0; m < count; m++) {
+                    const w = influences[m];
+                    if (Math.abs(w) < 0.0005) continue;
+                    const deltaArr = morphPositions[m];
+                    const len = Math.min(dst.length, deltaArr.length);
+                    for (let k = 0; k < len; k++) {
+                        dst[k] += deltaArr[k] * w;
                     }
                 }
-            })();
-
-            state.vrmPreloadPromise = task;
-            return task;
-        }
-
-        async function loadAndSpawnClones() {
-            showLoading(true, 'Spawning Clones...', `Arranging ${state.cloneCount} avatars in 3D space`);
-
-            // Clear existing clones from scene without disposing pooled VRMs
-            while (clonesGroup.children.length > 0) {
-                clonesGroup.remove(clonesGroup.children[0]);
-            }
-            state.clones = [];
-            selectionRing.visible = false;
-
-            // Pick two distinct expressions
-            const shuffled = [...EXPRESSION_POOL].sort(() => Math.random() - 0.5);
-            const crowdExp = shuffled[0];
-            const oddExp = shuffled[1];
-
-            state.crowdExpression = crowdExp.id;
-            state.oddExpression = oddExp.id;
-            state.targetIndex = Math.floor(Math.random() * state.cloneCount);
-
-            document.getElementById('clue-display').textContent = `Spot the ${oddExp.label.split(' ')[0]} face!`;
-            document.getElementById('clones-count-display').textContent = state.cloneCount;
-
-            // Calculate 3D coordinates for every clone
-            const positions = compute3DPositions(state.cloneCount, state.layoutMode);
-
-            if (state.usingBuiltIn || !state.vrmFileUrl) {
-                // Fast procedural generation
-                for (let i = 0; i < state.cloneCount; i++) {
-                    const isTarget = (i === state.targetIndex);
-                    const exp = isTarget ? oddExp.id : crowdExp.id;
-                    const avatar = createBuiltInAvatar(exp);
-                    setupCloneTransform(avatar.root, positions[i], i, isTarget, avatar.headBone, null, exp);
-                }
-                finishSpawn();
-            } else {
-                // Use preloaded VRM object pool (top up if cloneCount exceeds current pool)
-                try {
-                    if (state.vrmPoolUrl !== state.vrmFileUrl || state.vrmPool.length < state.cloneCount) {
-                        showLoading(true, 'Preparing VRM Pool...', `Loading ${state.cloneCount} clones into memory`);
-                        await preloadVrmPool(state.vrmFileUrl, state.cloneCount);
-                    } else if (state.vrmPreloadPromise) {
-                        await state.vrmPreloadPromise;
-                    }
-
-                    const chosenPairs = selectVrmExpressions(state.vrmAvailableExpressions);
-                    state.crowdExpression = chosenPairs.crowd;
-                    state.oddExpression = chosenPairs.odd;
-                    document.getElementById('clue-display').textContent = `Spot ${chosenPairs.odd.toUpperCase()} among ${chosenPairs.crowd.toUpperCase()}`;
-
-                    // Instantly pull preloaded instances from the pool and apply expressions
-                    for (let i = 0; i < state.cloneCount; i++) {
-                        const pooled = state.vrmPool[i];
-                        const isTarget = (i === state.targetIndex);
-                        const expName = isTarget ? chosenPairs.odd : chosenPairs.crowd;
-
-                        applyVrmExpression(pooled.vrm, expName, true);
-                        pooled.vrm.update(0.016);
-
-                        setupCloneTransform(pooled.vrm.scene, positions[i], i, isTarget, pooled.headBone, pooled.vrm, expName);
-                    }
-                    finishSpawn();
-                } catch (err) {
-                    console.error('VRM Load Error:', err);
-                    showToast(`Failed to load VRM: ${err.message || 'Invalid file'}`, true);
-                    showLoading(false);
-                }
+                posAttr.needsUpdate = true;
             }
         }
 
-        function applyVrmExpression(vrm, expName, bakeGeometry = false) {
-            if (!vrm || !vrm.expressionManager) return;
-            const expMgr = vrm.expressionManager;
-            const allNames = Object.keys(expMgr.expressionMap || {});
-            for (let i = 0; i < allNames.length; i++) {
-                expMgr.setValue(allNames[i], 0);
+        function applyVrmExpression(prepared, expName) {
+            if (!prepared || !prepared.vrm || !prepared.vrm.expressionManager) return;
+            const expMgr = prepared.vrm.expressionManager;
+            const exprs = expMgr.expressions || [];
+            for (const expr of exprs) {
+                expMgr.setValue(expr.expressionName, 0);
             }
-            if (expName && expName !== 'neutral' && expMgr.expressionMap[expName]) {
+            if (expName) {
                 expMgr.setValue(expName, 1.0);
             }
-            expMgr.update();
+            expMgr.update(0);
+            bakeMorphTargetsFromInfluences(prepared);
+        }
 
-            // Bake active morphTargetInfluences directly into vertex positions when expression is assigned
-            // so WebGPU renders the exact facial deformation reliably regardless of shader morph support
-            if (bakeGeometry) {
-                vrm.scene.traverse((child) => {
-                    if (!child.isMesh || !child.userData.basePositions || !child.morphTargetInfluences) return;
-                    const morphPositions = child.geometry.morphAttributes.position;
-                    if (!morphPositions) return;
+        function probeDistinctVrmExpressions(prepared) {
+            const expMgr = prepared?.vrm?.expressionManager;
+            if (!expMgr) return [];
 
-                    const posAttr = child.geometry.attributes.position;
-                    const dst = posAttr.array;
-                    const base = child.userData.basePositions;
-                    dst.set(base);
+            const exprList = expMgr.expressions || [];
+            const signatures = new Map();
+            const distinctNames = [];
 
-                    const influences = child.morphTargetInfluences;
-                    const isRelative = child.geometry.morphTargetsRelative;
+            for (const expr of exprList) {
+                const name = expr.expressionName;
+                if (!name || name.toLowerCase().includes('blink')) continue;
 
-                    for (let m = 0; m < morphPositions.length; m++) {
-                        const w = influences[m];
-                        if (!w || Math.abs(w) < 0.001) continue;
-                        const mArr = morphPositions[m].array;
-                        if (isRelative) {
-                            for (let v = 0; v < dst.length; v++) {
-                                dst[v] += mArr[v] * w;
-                            }
-                        } else {
-                            for (let v = 0; v < dst.length; v++) {
-                                dst[v] += (mArr[v] - base[v]) * w;
-                            }
+                applyVrmExpression(prepared, name);
+
+                // Build signature of active integer morph target indices & weights
+                const sigParts = [];
+                for (let i = 0; i < prepared.baseMeshData.length; i++) {
+                    const inf = prepared.baseMeshData[i].mesh.morphTargetInfluences || [];
+                    for (let j = 0; j < inf.length; j++) {
+                        if (Math.abs(inf[j]) > 0.01) {
+                            sigParts.push(`${i}:${j}=${inf[j].toFixed(2)}`);
                         }
                     }
-                    posAttr.needsUpdate = true;
-                });
+                }
+                const sig = sigParts.join('|');
+                if (sig && !signatures.has(sig)) {
+                    signatures.set(sig, name);
+                    distinctNames.push(name);
+                }
+            }
+
+            // Reset to neutral after probing
+            applyVrmExpression(prepared, null);
+            return distinctNames;
+        }
+
+        async function fetchVrmArrayBuffer(urlOrList) {
+            const urls = Array.isArray(urlOrList) ? urlOrList : [urlOrList];
+            let lastErr = null;
+            for (const u of urls) {
+                try {
+                    const res = await fetch(u);
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    return await res.arrayBuffer();
+                } catch (e) {
+                    lastErr = e;
+                }
+            }
+            throw lastErr || new Error('Failed to fetch VRM');
+        }
+
+        async function parseVrmFromBuffer(buffer) {
+            const loader = new GLTFLoader();
+            loader.register((parser) => createWebGPUCompatibleVRMPlugin(parser));
+            const gltf = await loader.parseAsync(buffer.slice(0), '');
+            return buildPreparedVrmInstance(gltf);
+        }
+
+        async function preloadVrmPool(urlOrList, targetCount = 49, displayLabel = DEFAULT_VRM_NAME) {
+            const primaryKey = Array.isArray(urlOrList) ? urlOrList[0] : urlOrList;
+
+            // Reset pool if switching to a different VRM asset
+            if (state.vrmPoolUrl !== primaryKey) {
+                state.vrmPool = [];
+                state.vrmPoolUrl = primaryKey;
+                state.vrmCachedBuffer = null;
+                state.vrmAvailableExpressions = [];
+            }
+
+            const defaultLabelEl = document.getElementById('default-vrm-label');
+            const defaultSubEl = document.getElementById('default-vrm-sub');
+
+            try {
+                if (!state.vrmCachedBuffer) {
+                    if (displayLabel === DEFAULT_VRM_NAME && defaultLabelEl) {
+                        defaultLabelEl.textContent = `${DEFAULT_VRM_NAME} (Downloading...)`;
+                    }
+                    state.vrmCachedBuffer = await fetchVrmArrayBuffer(urlOrList);
+                }
+
+                while (state.vrmPool.length < targetCount) {
+                    const prepared = await parseVrmFromBuffer(state.vrmCachedBuffer);
+                    if (state.vrmPool.length === 0) {
+                        state.vrmAvailableExpressions = probeDistinctVrmExpressions(prepared);
+                    }
+                    state.vrmPool.push(prepared);
+
+                    if (displayLabel === DEFAULT_VRM_NAME && defaultLabelEl && defaultSubEl) {
+                        defaultLabelEl.textContent = `${DEFAULT_VRM_NAME} (${state.vrmPool.length}/${targetCount})`;
+                        defaultSubEl.textContent = I18N[state.lang].default_sub_pooled(state.vrmPool.length);
+                    }
+                }
+
+                if (displayLabel === DEFAULT_VRM_NAME && defaultLabelEl && defaultSubEl) {
+                    defaultLabelEl.textContent = `${DEFAULT_VRM_NAME} (Ready)`;
+                    defaultSubEl.textContent = I18N[state.lang].default_sub_ready(state.vrmPool.length);
+                }
+                state.usingBuiltIn = false;
+                return true;
+            } catch (err) {
+                console.warn('VRM preload failed, falling back to Built-in Cyber Bot:', err);
+                state.usingBuiltIn = true;
+                if (displayLabel === DEFAULT_VRM_NAME && defaultLabelEl && defaultSubEl) {
+                    defaultLabelEl.textContent = I18N[state.lang].default_fallback_name;
+                    defaultSubEl.textContent = I18N[state.lang].default_fallback_sub;
+                }
+                return false;
             }
         }
 
         function selectVrmExpressions(availableNames) {
-            const lowerMap = {};
-            availableNames.forEach(n => lowerMap[n.toLowerCase()] = n);
+            if (!availableNames || availableNames.length < 2) {
+                return { crowd: 'happy', odd: 'surprised' };
+            }
 
-            // Only pick primary, clearly distinct facial expressions (no subtle mouth shapes or blink)
-            const candidateGroups = [
+            // Strictly limit to the 5 unmistakable primary facial expressions
+            const primaryGroups = [
                 ['happy', 'joy'],
                 ['angry'],
                 ['sad', 'sorrow'],
@@ -935,141 +1478,69 @@
                 ['relaxed', 'fun']
             ];
 
-            const valid = [];
-            const seen = new Set();
-            candidateGroups.forEach(group => {
-                const found = group.find(alias => lowerMap[alias]);
-                if (found && !seen.has(lowerMap[found])) {
-                    seen.add(lowerMap[found]);
-                    valid.push(lowerMap[found]);
-                }
-            });
-
-            if (valid.length >= 2) {
-                const shuffled = [...valid].sort(() => Math.random() - 0.5);
-                return { crowd: shuffled[0], odd: shuffled[1] };
-            }
-            if (availableNames.length >= 2) {
-                const shuffled = [...availableNames].sort(() => Math.random() - 0.5);
-                return { crowd: shuffled[0], odd: shuffled[1] };
-            }
-            if (availableNames.length === 1) {
-                return { crowd: 'neutral', odd: availableNames[0] };
-            }
-            return { crowd: 'neutral', odd: 'happy' };
-        }
-
-        function normalizeVrmForwardOrientation(vrm) {
-            // 1. Standard VRM 0.x faces +Z natively, whereas VRM 1.0 faces -Z.
-            // VRMUtils.rotateVRM0 converts VRM 0.x to VRM 1.0 (-Z forward).
-            VRMUtils.rotateVRM0(vrm);
-            vrm.scene.updateMatrixWorld(true);
-
-            // 2. Detect actual anatomical forward direction using eye/head/foot bone geometry
-            let forwardZ = -1; // Default assumption after rotateVRM0 is -Z forward
-            if (vrm.humanoid) {
-                const head = vrm.humanoid.getNormalizedBoneNode('head') || vrm.humanoid.getRawBoneNode('head');
-                const leftEye = vrm.humanoid.getNormalizedBoneNode('leftEye') || vrm.humanoid.getRawBoneNode('leftEye');
-                const rightEye = vrm.humanoid.getNormalizedBoneNode('rightEye') || vrm.humanoid.getRawBoneNode('rightEye');
-                const leftToes = vrm.humanoid.getNormalizedBoneNode('leftToes') || vrm.humanoid.getRawBoneNode('leftToes');
-                const leftFoot = vrm.humanoid.getNormalizedBoneNode('leftFoot') || vrm.humanoid.getRawBoneNode('leftFoot');
-
-                const headPos = new THREE.Vector3();
-                const featurePos = new THREE.Vector3();
-
-                if (head && (leftEye || rightEye)) {
-                    head.getWorldPosition(headPos);
-                    if (leftEye && rightEye) {
-                        const lPos = new THREE.Vector3();
-                        const rPos = new THREE.Vector3();
-                        leftEye.getWorldPosition(lPos);
-                        rightEye.getWorldPosition(rPos);
-                        featurePos.addVectors(lPos, rPos).multiplyScalar(0.5);
-                    } else {
-                        (leftEye || rightEye).getWorldPosition(featurePos);
-                    }
-                    forwardZ = featurePos.z - headPos.z;
-                } else if (leftFoot && leftToes) {
-                    leftFoot.getWorldPosition(headPos);
-                    leftToes.getWorldPosition(featurePos);
-                    forwardZ = featurePos.z - headPos.z;
-                } else if (vrm.lookAt && vrm.lookAt.faceFront) {
-                    forwardZ = vrm.lookAt.faceFront.z;
+            const matched = [];
+            for (const aliases of primaryGroups) {
+                const found = availableNames.find((n) => aliases.includes(n.toLowerCase()));
+                if (found && !matched.includes(found)) {
+                    matched.push(found);
                 }
             }
 
-            // 3. Wrap in a normalized container rotated so the detected face points toward +Z (the camera)
-            const wrapper = new THREE.Group();
-            if (forwardZ < 0) {
-                vrm.scene.rotation.y += Math.PI;
+            if (matched.length < 2) {
+                return {
+                    crowd: matched[0] || 'happy',
+                    odd: matched[0]?.toLowerCase() === 'surprised' ? 'happy' : 'surprised'
+                };
             }
-            wrapper.add(vrm.scene);
-            vrm.normalizedRoot = wrapper;
-        }
-        function setupCloneTransform(rootObj, pos, index, isTarget, headBone, vrm, assignedExpression = '') {
-            const container = (vrm && vrm.normalizedRoot) ? vrm.normalizedRoot : rootObj;
-            container.position.copy(pos);
 
-            // Slight natural yaw variation, generally facing the player camera (+Z)
-            const lookTarget = new THREE.Vector3(0, pos.y, 18);
-            container.lookAt(lookTarget);
+            const idxA = Math.floor(Math.random() * matched.length);
+            let idxB = Math.floor(Math.random() * (matched.length - 1));
+            if (idxB >= idxA) idxB++;
 
-            // Tag every child mesh with cloneIndex for instant raycast hit detection
-            container.traverse((child) => {
-                if (child.isMesh) {
-                    child.userData.cloneIndex = index;
-                    child.frustumCulled = false; // Prevent skinned mesh culling glitches
-                }
-            });
-
-            clonesGroup.add(container);
-            state.clones.push({
-                root: container,
-                headBone,
-                vrm,
-                assignedExpression,
-                isTarget,
-                basePos: pos.clone(),
-                phase: Math.random() * Math.PI * 2
-            });
+            return {
+                crowd: matched[idxA],
+                odd: matched[idxB]
+            };
         }
 
-        function compute3DPositions(count, mode) {
+        // =========================================================================
+        // 5. 3D SPATIAL FORMATIONS & SPAWNING
+        // =========================================================================
+        function computeSpawnPositions(count, layoutMode) {
             const positions = [];
-            if (mode === 'stadium') {
-                // Curved 3D Amphitheater / Gallery wall so user can fly along rows
-                const cols = Math.ceil(Math.sqrt(count * 1.4));
+            if (layoutMode === 'stadium') {
+                // 3D Curved Amphitheater Grid
+                const cols = Math.ceil(Math.sqrt(count * 1.45));
                 const rows = Math.ceil(count / cols);
-                const spacingX = 1.75;
-                const spacingY = 1.85;
-                const radius = Math.max(8, cols * 1.1);
+                const spacingX = 2.6;
+                const spacingY = 2.45;
+                const radius = Math.max(12, cols * 1.35);
 
-                let idx = 0;
-                for (let r = 0; r < rows; r++) {
-                    const y = (r - (rows - 1) / 2) * spacingY + 0.5;
-                    const itemsInRow = Math.min(cols, count - idx);
-                    for (let c = 0; c < itemsInRow; c++) {
-                        const angle = ((c - (itemsInRow - 1) / 2) * spacingX) / radius;
+                let placed = 0;
+                for (let r = 0; r < rows && placed < count; r++) {
+                    const rowItems = Math.min(cols, count - placed);
+                    const y = (r - (rows - 1) / 2) * spacingY + r * 0.35;
+                    const zRowOffset = -r * 1.45;
+                    for (let c = 0; c < rowItems; c++) {
+                        const xOffset = (c - (rowItems - 1) / 2) * spacingX;
+                        const angle = xOffset / radius;
                         const x = Math.sin(angle) * radius;
-                        const z = -Math.cos(angle) * radius + (radius * 0.45);
+                        const z = Math.cos(angle) * radius - radius + zRowOffset;
                         positions.push(new THREE.Vector3(x, y, z));
-                        idx++;
+                        placed++;
                     }
                 }
             } else {
-                // 3D Floating Volume (Multi-layered 3D grid with organic jitter)
+                // 3D Floating Volume (Fibonacci / Layered 3D Lattice with organic jitter)
                 const cubeSide = Math.ceil(Math.cbrt(count));
-                const spacingX = 2.3;
-                const spacingY = 2.2;
-                const spacingZ = 2.6;
-
+                const spacing = 3.25;
                 let idx = 0;
                 for (let z = 0; z < cubeSide && idx < count; z++) {
                     for (let y = 0; y < cubeSide && idx < count; y++) {
                         for (let x = 0; x < cubeSide && idx < count; x++) {
-                            const px = (x - (cubeSide - 1) / 2) * spacingX + (Math.random() - 0.5) * 0.45;
-                            const py = (y - (cubeSide - 1) / 2) * spacingY + (Math.random() - 0.5) * 0.35 + 0.5;
-                            const pz = -(z * spacingZ) + 2 + (Math.random() - 0.5) * 0.45;
+                            const px = (x - (cubeSide - 1) / 2) * spacing + (Math.random() - 0.5) * 0.7;
+                            const py = (y - (cubeSide - 1) / 2) * spacing + (Math.random() - 0.5) * 0.7;
+                            const pz = (z - (cubeSide - 1) / 2) * spacing + (Math.random() - 0.5) * 0.7;
                             positions.push(new THREE.Vector3(px, py, pz));
                             idx++;
                         }
@@ -1079,225 +1550,322 @@
             return positions;
         }
 
-        function finishSpawn() {
-            showLoading(false);
-            resetCameraView();
-            state.startTime = performance.now();
-            state.penaltySeconds = 0;
-            state.isPlaying = true;
-            state.isVictory = false;
-
-            document.getElementById('menu-modal').classList.add('hidden');
-            document.getElementById('victory-modal').classList.add('hidden');
-            document.getElementById('hud').classList.remove('hidden');
-            document.getElementById('hud').classList.add('flex');
-            document.getElementById('controls-overlay').classList.remove('hidden');
+        function clearActiveClones() {
+            while (activeGroup.children.length > 0) {
+                activeGroup.remove(activeGroup.children[0]);
+            }
+            state.clones = [];
         }
 
+        async function loadAndSpawnClones() {
+            const loadingOverlay = document.getElementById('loading-overlay');
+            const loadingTitle = document.getElementById('loading-title');
+            const loadingSub = document.getElementById('loading-sub');
+            loadingOverlay.classList.remove('hidden');
+            loadingOverlay.classList.add('flex');
+
+            clearActiveClones();
+
+            const count = state.cloneCount;
+            const positions = computeSpawnPositions(count, state.layoutMode);
+            state.oddIndex = Math.floor(Math.random() * count);
+
+            // Ensure pool has enough clones if using VRM
+            if (!state.usingBuiltIn) {
+                const t = I18N[state.lang];
+                loadingTitle.textContent = t.loading_title_n(count);
+                loadingSub.textContent = t.loading_sub_name(state.vrmFileName);
+                const sourceUrl = state.vrmFileUrl === DEFAULT_VRM_URL ? DEFAULT_VRM_URLS : state.vrmFileUrl;
+                await preloadVrmPool(sourceUrl, count, state.vrmFileName);
+            }
+
+            if (state.usingBuiltIn || state.vrmPool.length < count) {
+                // Built-in Cyber Bot fallback
+                const idxA = Math.floor(Math.random() * EXPRESSION_POOL.length);
+                let idxB = Math.floor(Math.random() * (EXPRESSION_POOL.length - 1));
+                if (idxB >= idxA) idxB++;
+                state.crowdExpression = EXPRESSION_POOL[idxA].id;
+                state.oddExpression = EXPRESSION_POOL[idxB].id;
+
+                for (let i = 0; i < count; i++) {
+                    const isOdd = i === state.oddIndex;
+                    const exp = isOdd ? state.oddExpression : state.crowdExpression;
+                    const avatar = createBuiltInAvatar(exp);
+                    const pos = positions[i];
+                    avatar.position.copy(pos);
+                    avatar.lookAt(0, pos.y, 18);
+
+                    const hitbox = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.95, 10, 10),
+                        new THREE.MeshBasicMaterial({ visible: false })
+                    );
+                    hitbox.userData.cloneIndex = i;
+                    avatar.add(hitbox);
+
+                    activeGroup.add(avatar);
+                    state.clones.push({
+                        root: avatar,
+                        vrm: null,
+                        prepared: null,
+                        isOdd,
+                        basePos: pos.clone(),
+                        phase: Math.random() * Math.PI * 2,
+                        hitbox,
+                        assignedExpression: exp
+                    });
+                }
+            } else {
+                const pair = selectVrmExpressions(state.vrmAvailableExpressions);
+                state.crowdExpression = pair.crowd;
+                state.oddExpression = pair.odd;
+
+                for (let i = 0; i < count; i++) {
+                    const isOdd = i === state.oddIndex;
+                    const exp = isOdd ? state.oddExpression : state.crowdExpression;
+                    const prepared = state.vrmPool[i];
+
+                    applyVrmExpression(prepared, exp);
+                    prepared.vrm.update(0.016);
+
+                    const rootObj = prepared.root;
+                    const pos = positions[i];
+                    rootObj.position.copy(pos);
+                    rootObj.lookAt(0, pos.y, 18);
+
+                    // Clean old hitboxes if reusing pooled instance
+                    const oldHitboxes = rootObj.children.filter((c) => c.userData && c.userData.isHitbox);
+                    oldHitboxes.forEach((hb) => rootObj.remove(hb));
+
+                    const hitbox = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.95, 10, 10),
+                        new THREE.MeshBasicMaterial({ visible: false })
+                    );
+                    hitbox.userData.cloneIndex = i;
+                    hitbox.userData.isHitbox = true;
+                    rootObj.add(hitbox);
+
+                    activeGroup.add(rootObj);
+                    state.clones.push({
+                        root: rootObj,
+                        vrm: prepared.vrm,
+                        prepared,
+                        isOdd,
+                        basePos: pos.clone(),
+                        phase: Math.random() * Math.PI * 2,
+                        hitbox,
+                        assignedExpression: exp
+                    });
+                }
+            }
+
+            // Update HUD indicators
+            const t = I18N[state.lang];
+            document.getElementById('clones-count-display').textContent = count;
+            document.getElementById('clones-gauge-fill').style.width = `${Math.min(100, Math.round((count / 150) * 100))}%`;
+            document.getElementById('clue-display').textContent =
+                t.clue_fmt(getLocalizedExpression(state.oddExpression), getLocalizedExpression(state.crowdExpression));
+
+            resetCameraView();
+
+            loadingOverlay.classList.add('hidden');
+            loadingOverlay.classList.remove('flex');
+        }
+
+        // =========================================================================
+        // 6. CAMERA NAVIGATION & INTERACTION (DESKTOP + MOBILE)
+        // =========================================================================
         function resetCameraView() {
-            const dist = Math.min(22, 6 + Math.sqrt(state.cloneCount) * 1.15);
-            camera.position.set(0, 1.8, dist);
-            controls.target.set(0, 0.8, 0);
+            const dist = Math.max(12, Math.cbrt(state.cloneCount) * 4.6);
+            camera.position.set(0, 2.0, dist);
+            controls.target.set(0, 0, 0);
             controls.update();
         }
 
-        // =========================================================================
-        // 5. INTERACTION, RAYCASTING & NAVIGATION
-        // =========================================================================
-        function setupInputHandlers() {
-            const dom = renderer.domElement;
-
-            // Distinguish between camera drag and direct tap/click
-            let downPos = { x: 0, y: 0 };
-            let downTime = 0;
-
-            dom.addEventListener('pointerdown', (e) => {
-                downPos = { x: e.clientX, y: e.clientY };
-                downTime = performance.now();
-            });
-
-            dom.addEventListener('pointerup', (e) => {
-                if (!state.isPlaying || state.isVictory) return;
-                const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
-                const duration = performance.now() - downTime;
-
-                // Treat as a tap/click if movement < 10px and quick tap < 400ms
-                if (dist < 10 && duration < 400) {
-                    handleSelectionAt(e.clientX, e.clientY);
-                }
-            });
-
-            // Keyboard WASD / Arrow navigation
+        function setupNavigationInputs() {
             window.addEventListener('keydown', (e) => {
                 state.keysPressed[e.code] = true;
-                if (e.code === 'Space' && state.isPlaying) {
-                    resetCameraView();
-                }
             });
             window.addEventListener('keyup', (e) => {
                 state.keysPressed[e.code] = false;
             });
 
-            // Mobile On-Screen Directional Buttons
-            document.querySelectorAll('.nav-btn').forEach(btn => {
-                const dir = btn.dataset.dir;
-                const startMove = (e) => { e.preventDefault(); state.mobileMove[dir] = true; };
-                const stopMove = (e) => { e.preventDefault(); state.mobileMove[dir] = false; };
-                btn.addEventListener('pointerdown', startMove);
-                btn.addEventListener('pointerup', stopMove);
-                btn.addEventListener('pointerleave', stopMove);
-                btn.addEventListener('pointercancel', stopMove);
+            // Mobile directional pad buttons
+            const dirMap = {
+                forward: 'KeyW',
+                backward: 'KeyS',
+                left: 'KeyA',
+                right: 'KeyD'
+            };
+            document.querySelectorAll('.nav-btn').forEach((btn) => {
+                const code = dirMap[btn.dataset.dir];
+                const press = (e) => {
+                    e.preventDefault();
+                    state.keysPressed[code] = true;
+                    materiaAudio.playCursor();
+                };
+                const release = (e) => {
+                    e.preventDefault();
+                    state.keysPressed[code] = false;
+                };
+                btn.addEventListener('pointerdown', press);
+                btn.addEventListener('pointerup', release);
+                btn.addEventListener('pointerleave', release);
+                btn.addEventListener('pointercancel', release);
             });
         }
 
-        function handleSelectionAt(clientX, clientY) {
-            pointer.x = (clientX / window.innerWidth) * 2 - 1;
-            pointer.y = -(clientY / window.innerHeight) * 2 + 1;
-
-            raycaster.setFromCamera(pointer, camera);
-            const intersects = raycaster.intersectObjects(clonesGroup.children, true);
-
-            if (intersects.length > 0) {
-                // Find first hit mesh with a cloneIndex
-                const hit = intersects.find(item => item.object.userData.cloneIndex !== undefined);
-                if (hit) {
-                    const pickedIndex = hit.object.userData.cloneIndex;
-                    evaluateClonePick(pickedIndex);
-                }
-            }
-        }
-
-        function evaluateClonePick(index) {
-            const pickedClone = state.clones[index];
-            if (!pickedClone) return;
-
-            if (pickedClone.isTarget) {
-                triggerVictory(pickedClone);
-            } else {
-                // Wrong clone penalty
-                state.penaltySeconds += 2.0;
-                showToast('Wrong face! +2.0s time penalty', true);
-
-                // Little shake animation on wrong clone
-                const origX = pickedClone.basePos.x;
-                let shakeStep = 0;
-                const shakeInterval = setInterval(() => {
-                    shakeStep++;
-                    pickedClone.root.position.x = origX + Math.sin(shakeStep * 1.8) * 0.15;
-                    if (shakeStep > 8) {
-                        pickedClone.root.position.x = origX;
-                        clearInterval(shakeInterval);
-                    }
-                }, 25);
-            }
-        }
-
-        function triggerVictory(targetClone) {
-            state.isPlaying = false;
-            state.isVictory = true;
-
-            const finalTime = state.elapsedSeconds.toFixed(2);
-
-            // Highlight the winning clone in 3D space
-            selectionRing.visible = true;
-            selectionRing.position.copy(targetClone.root.position);
-            selectionRing.position.y += 1.35;
-            selectionRing.lookAt(camera.position);
-
-            // Smoothly focus camera onto the target face
-            const focusOffset = new THREE.Vector3(0, 1.4, 2.2);
-            const targetWorldPos = targetClone.root.position.clone().add(focusOffset);
-            camera.position.lerp(targetWorldPos, 0.65);
-            controls.target.copy(targetClone.root.position).add(new THREE.Vector3(0, 1.3, 0));
-            controls.update();
-
-            // Populate Victory Modal after brief celebration moment
-            setTimeout(() => {
-                document.getElementById('vic-time').textContent = `${finalTime}s`;
-                document.getElementById('vic-diff').textContent = `${state.difficulty.toUpperCase()} (${state.cloneCount})`;
-                document.getElementById('vic-crowd-exp').textContent = state.crowdExpression.toUpperCase();
-                document.getElementById('vic-odd-exp').textContent = state.oddExpression.toUpperCase();
-
-                document.getElementById('hud').classList.add('hidden');
-                document.getElementById('controls-overlay').classList.add('hidden');
-                document.getElementById('victory-modal').classList.remove('hidden');
-                document.getElementById('victory-modal').classList.add('flex');
-            }, 650);
-        }
-
-        // =========================================================================
-        // 6. MAIN ANIMATION & RENDER LOOP
-        // =========================================================================
         function updateCameraNavigation(delta) {
-            const moveSpeed = 9.5 * delta;
+            if (!state.isPlaying) return;
+            const speed = 13.5 * delta;
             const forward = new THREE.Vector3();
             camera.getWorldDirection(forward);
             forward.y = 0;
-            forward.normalize();
+            if (forward.lengthSq() > 0.0001) forward.normalize();
 
-            const right = new THREE.Vector3();
-            right.crossVectors(forward, camera.up).normalize();
+            const right = new THREE.Vector3().crossVectors(forward, camera.up).normalize();
+            const move = new THREE.Vector3();
 
-            const moveDelta = new THREE.Vector3();
+            if (state.keysPressed['KeyW'] || state.keysPressed['ArrowUp']) move.add(forward);
+            if (state.keysPressed['KeyS'] || state.keysPressed['ArrowDown']) move.sub(forward);
+            if (state.keysPressed['KeyD'] || state.keysPressed['ArrowRight']) move.add(right);
+            if (state.keysPressed['KeyA'] || state.keysPressed['ArrowLeft']) move.sub(right);
+            if (state.keysPressed['Space'] || state.keysPressed['KeyE']) move.y += 1;
+            if (state.keysPressed['ShiftLeft'] || state.keysPressed['KeyQ']) move.y -= 1;
 
-            if (state.keysPressed['KeyW'] || state.keysPressed['ArrowUp'] || state.mobileMove.forward) {
-                moveDelta.add(forward);
-            }
-            if (state.keysPressed['KeyS'] || state.keysPressed['ArrowDown'] || state.mobileMove.backward) {
-                moveDelta.sub(forward);
-            }
-            if (state.keysPressed['KeyD'] || state.keysPressed['ArrowRight'] || state.mobileMove.right) {
-                moveDelta.add(right);
-            }
-            if (state.keysPressed['KeyA'] || state.keysPressed['ArrowLeft'] || state.mobileMove.left) {
-                moveDelta.sub(right);
-            }
-            if (state.keysPressed['KeyE'] || state.keysPressed['PageUp']) {
-                moveDelta.y += 1;
-            }
-            if (state.keysPressed['KeyQ'] || state.keysPressed['PageDown']) {
-                moveDelta.y -= 1;
-            }
-
-            if (moveDelta.lengthSq() > 0) {
-                moveDelta.normalize().multiplyScalar(moveSpeed);
-                camera.position.add(moveDelta);
-                controls.target.add(moveDelta);
+            if (move.lengthSq() > 0) {
+                move.normalize().multiplyScalar(speed);
+                camera.position.add(move);
+                controls.target.add(move);
             }
         }
 
+        function setupPointerSelection() {
+            const dom = renderer.domElement;
+            dom.addEventListener('pointerdown', (e) => {
+                pointerDownPos.set(e.clientX, e.clientY);
+            });
+
+            dom.addEventListener('pointerup', (e) => {
+                if (!state.isPlaying || state.isVictory) return;
+                const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+                // Ignore camera orbit drags
+                if (dist > 10) return;
+
+                const rect = dom.getBoundingClientRect();
+                const ndc = new THREE.Vector2(
+                    ((e.clientX - rect.left) / rect.width) * 2 - 1,
+                    -((e.clientY - rect.top) / rect.height) * 2 + 1
+                );
+
+                raycaster.setFromCamera(ndc, camera);
+                const hitboxes = state.clones.map((c) => c.hitbox);
+                const hits = raycaster.intersectObjects(hitboxes, false);
+
+                if (hits.length > 0) {
+                    const pickedIdx = hits[0].object.userData.cloneIndex;
+                    handleCloneSelection(pickedIdx);
+                }
+            });
+        }
+
+        let toastTimeout = null;
+        function showFeedbackToast(text, isError = true) {
+            const container = document.getElementById('toast-container');
+            const textEl = document.getElementById('toast-text');
+            const iconEl = document.getElementById('toast-icon');
+
+            textEl.textContent = text;
+            iconEl.className = isError ? 'materia-orb orb-red' : 'materia-orb orb-green';
+
+            container.classList.remove('opacity-0', '-translate-y-3');
+            container.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                container.classList.add('opacity-0', '-translate-y-3');
+                container.classList.remove('opacity-100', 'translate-y-0');
+            }, 1300);
+        }
+
+        function handleCloneSelection(index) {
+            const clone = state.clones[index];
+            if (!clone) return;
+
+            if (clone.isOdd) {
+                // Victory!
+                state.isVictory = true;
+                state.isPlaying = false;
+                materiaAudio.playVictory();
+
+                const elapsed = (performance.now() - state.startTime) / 1000 + state.penaltySeconds;
+                const t = I18N[state.lang];
+                const diffName = t[`diff_${state.difficulty}`] || state.difficulty.toUpperCase();
+                document.getElementById('vic-time').textContent = `${elapsed.toFixed(2)}s`;
+                document.getElementById('vic-diff').textContent = `${diffName} (${state.cloneCount})`;
+                document.getElementById('vic-crowd-exp').textContent = getLocalizedExpression(state.crowdExpression);
+                document.getElementById('vic-odd-exp').textContent = getLocalizedExpression(state.oddExpression);
+
+                // Zoom camera toward the odd clone
+                controls.target.copy(clone.root.position);
+                const offset = new THREE.Vector3(0, 0.3, 3.2);
+                camera.position.copy(clone.root.position).add(offset);
+
+                setTimeout(() => {
+                    document.getElementById('victory-modal').classList.remove('hidden');
+                    document.getElementById('victory-modal').classList.add('flex');
+                }, 420);
+            } else {
+                // Wrong clone penalty
+                state.penaltySeconds += 2.0;
+                materiaAudio.playError();
+                showFeedbackToast(I18N[state.lang].penalty_fmt(getLocalizedExpression(state.crowdExpression)), true);
+
+                // Subtle shake feedback on tapped clone
+                const origX = clone.root.position.x;
+                clone.root.position.x = origX + 0.25;
+                setTimeout(() => {
+                    if (clone.root) clone.root.position.x = origX;
+                }, 140);
+            }
+        }
+
+        // =========================================================================
+        // 7. ANIMATION LOOP
+        // =========================================================================
         function animate() {
-            const delta = clock.getDelta();
+            requestAnimationFrame(animate);
+
+            const delta = Math.min(clock.getDelta(), 0.05);
             const elapsed = clock.getElapsedTime();
 
-            // Update Timer
-            if (state.isPlaying) {
-                state.elapsedSeconds = ((performance.now() - state.startTime) / 1000) + state.penaltySeconds;
-                document.getElementById('timer-display').textContent = `${state.elapsedSeconds.toFixed(2)}s`;
-            }
-
-            // Camera Movement
             updateCameraNavigation(delta);
             controls.update();
 
-            // Gentle idle hover & VRM springbone/expression updates
+            // Update HUD timer & ATB bar
+            if (state.isPlaying && !state.isVictory) {
+                const totalSeconds = (performance.now() - state.startTime) / 1000 + state.penaltySeconds;
+                document.getElementById('timer-display').textContent = `${totalSeconds.toFixed(2)}s`;
+                const atbPct = ((totalSeconds % 5) / 5) * 100;
+                document.getElementById('atb-gauge-fill').style.width = `${atbPct}%`;
+            }
+
+            // Gentle floating idle bobbing & VRM updates
             for (let i = 0; i < state.clones.length; i++) {
                 const c = state.clones[i];
-                c.root.position.y = c.basePos.y + Math.sin(elapsed * 2.0 + c.phase) * 0.06;
+                const bob = Math.sin(elapsed * 2.1 + c.phase) * 0.12;
+                c.root.position.y = c.basePos.y + bob;
+
+                if (state.isVictory && c.isOdd) {
+                    c.root.rotation.y += delta * 2.8;
+                }
 
                 if (c.vrm) {
-                    applyVrmExpression(c.vrm, c.assignedExpression, false);
                     c.vrm.update(delta);
                 }
             }
 
-            if (selectionRing && selectionRing.visible) {
-                selectionRing.rotation.z += delta * 2;
-                selectionRing.lookAt(camera.position);
-            }
-
             if (particlesMesh) {
-                particlesMesh.rotation.y = elapsed * 0.03;
+                particlesMesh.rotation.y = elapsed * 0.025;
             }
 
             renderer.render(scene, camera);
@@ -1310,152 +1878,168 @@
         }
 
         // =========================================================================
-        // 7. UI & MENU BINDINGS
+        // 8. UI EVENT LISTENERS & INITIALIZATION
         // =========================================================================
-        function showLoading(visible, title = '', sub = '') {
-            const el = document.getElementById('loading-overlay');
-            if (visible) {
-                document.getElementById('loading-title').textContent = title;
-                document.getElementById('loading-sub').textContent = sub;
-                el.classList.remove('hidden');
-                el.classList.add('flex');
-            } else {
-                el.classList.add('hidden');
-                el.classList.remove('flex');
-            }
-        }
+        function bindUIEvents() {
+            // Retro cursor SFX on interactive Materia elements
+            document.querySelectorAll('.materia-choice, .materia-btn, .theme-swatch').forEach((el) => {
+                el.addEventListener('pointerenter', () => materiaAudio.playCursor());
+            });
 
-        let toastTimeout;
-        function showToast(msg, isError = false) {
-            const container = document.getElementById('toast-container');
-            const box = document.getElementById('toast-box');
-            document.getElementById('toast-text').textContent = msg;
-            document.getElementById('toast-icon').textContent = isError ? '⏱️' : 'ℹ️';
+            // English / Japanese Toggle Buttons (Menu + HUD)
+            const toggleLang = () => {
+                materiaAudio.playConfirm();
+                applyLanguage(state.lang === 'en' ? 'ja' : 'en');
+            };
+            document.getElementById('btn-menu-lang').addEventListener('click', toggleLang);
+            document.getElementById('btn-hud-lang').addEventListener('click', toggleLang);
 
-            box.className = `px-5 py-2.5 rounded-full font-semibold text-sm shadow-xl border backdrop-blur-md flex items-center gap-2 ${
-                isError
-                    ? 'bg-rose-950/85 border-rose-500/50 text-rose-200'
-                    : 'bg-indigo-950/85 border-indigo-500/50 text-indigo-200'
-            }`;
-
-            container.classList.remove('opacity-0', '-translate-y-4');
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                container.classList.add('opacity-0', '-translate-y-4');
-            }, 2200);
-        }
-
-        function setupUI() {
-            // Difficulty buttons
-            const diffBtns = document.querySelectorAll('.diff-btn');
-            const customDrawer = document.getElementById('custom-settings');
-            const customSlider = document.getElementById('custom-slider');
-
-            diffBtns.forEach(btn => {
+            // Classic FF7 Window Color Theme Switcher
+            document.querySelectorAll('.theme-swatch').forEach((btn) => {
                 btn.addEventListener('click', () => {
-                    diffBtns.forEach(b => {
-                        b.classList.remove('active', 'border-indigo-500', 'bg-indigo-600/25');
-                        b.classList.add('border-white/10', 'bg-slate-900/60');
-                    });
-                    btn.classList.add('active', 'border-indigo-500', 'bg-indigo-600/25');
-                    btn.classList.remove('border-white/10', 'bg-slate-900/60');
+                    materiaAudio.playConfirm();
+                    document.querySelectorAll('.theme-swatch').forEach((b) => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    document.body.setAttribute('data-materia-theme', btn.dataset.theme);
+                });
+            });
+
+            // SFX Toggle
+            document.getElementById('btn-sfx-toggle').addEventListener('click', () => {
+                materiaAudio.enabled = !materiaAudio.enabled;
+                document.getElementById('sfx-label').textContent = materiaAudio.enabled ? 'SFX: ON' : 'SFX: OFF';
+                document.getElementById('sfx-orb').className = materiaAudio.enabled ? 'materia-orb orb-blue' : 'materia-orb orb-red';
+                if (materiaAudio.enabled) materiaAudio.playConfirm();
+            });
+
+            // Custom VRM Upload
+            const uploadInput = document.getElementById('vrm-upload');
+            uploadInput.addEventListener('change', async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                materiaAudio.playConfirm();
+
+                const objectUrl = URL.createObjectURL(file);
+                state.vrmFileUrl = objectUrl;
+                state.vrmFileName = file.name;
+                state.usingBuiltIn = false;
+
+                document.getElementById('upload-label').textContent = file.name;
+                uploadInput.parentElement.classList.add('active');
+                document.getElementById('btn-use-default-vrm').classList.remove('active');
+
+                // Immediately preload uploaded VRM into object pool
+                preloadVrmPool(objectUrl, Math.max(49, state.cloneCount), file.name);
+            });
+
+            // Switch back to Default Shogeko.vrm
+            document.getElementById('btn-use-default-vrm').addEventListener('click', () => {
+                materiaAudio.playConfirm();
+                state.vrmFileUrl = DEFAULT_VRM_URL;
+                state.vrmFileName = DEFAULT_VRM_NAME;
+                document.getElementById('btn-use-default-vrm').classList.add('active');
+                uploadInput.parentElement.classList.remove('active');
+                preloadVrmPool(DEFAULT_VRM_URLS, Math.max(49, state.cloneCount), DEFAULT_VRM_NAME);
+            });
+
+            // Difficulty buttons
+            const customDrawer = document.getElementById('custom-settings');
+            document.querySelectorAll('.diff-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    materiaAudio.playConfirm();
+                    document.querySelectorAll('.diff-btn').forEach((b) => b.classList.remove('active'));
+                    btn.classList.add('active');
 
                     state.difficulty = btn.dataset.diff;
                     if (state.difficulty === 'custom') {
                         customDrawer.classList.remove('hidden');
-                        state.cloneCount = parseInt(customSlider.value, 10);
+                        state.cloneCount = parseInt(document.getElementById('custom-slider').value, 10);
                     } else {
                         customDrawer.classList.add('hidden');
                         state.cloneCount = parseInt(btn.dataset.count, 10);
                     }
-
-                    // Top up VRM object pool in background if user selected a higher clone count
-                    if (!state.usingBuiltIn && state.vrmFileUrl && state.vrmPool.length < state.cloneCount) {
-                        preloadVrmPool(state.vrmFileUrl, state.cloneCount);
-                    }
                 });
             });
 
+            // Custom count slider
+            const customSlider = document.getElementById('custom-slider');
             customSlider.addEventListener('input', (e) => {
                 const val = parseInt(e.target.value, 10);
                 state.cloneCount = val;
                 document.getElementById('custom-slider-val').textContent = val;
-                document.getElementById('custom-badge-count').textContent = `${val} Clones`;
-            });
-
-            customSlider.addEventListener('change', () => {
-                if (!state.usingBuiltIn && state.vrmFileUrl && state.vrmPool.length < state.cloneCount) {
-                    preloadVrmPool(state.vrmFileUrl, state.cloneCount);
-                }
+                document.getElementById('custom-badge-count').textContent = I18N[state.lang].clones_fmt(val);
             });
 
             // Layout buttons
-            const layoutBtns = document.querySelectorAll('.layout-btn');
-            layoutBtns.forEach(btn => {
+            document.querySelectorAll('.layout-btn').forEach((btn) => {
                 btn.addEventListener('click', () => {
-                    layoutBtns.forEach(b => {
-                        b.classList.remove('active', 'border-indigo-500', 'bg-indigo-600/25', 'text-white');
-                        b.classList.add('border-white/10', 'bg-slate-900/60', 'text-slate-300');
+                    materiaAudio.playConfirm();
+                    document.querySelectorAll('.layout-btn').forEach((b) => {
+                        b.classList.remove('active', 'text-white');
+                        b.classList.add('text-slate-300');
                     });
-                    btn.classList.add('active', 'border-indigo-500', 'bg-indigo-600/25', 'text-white');
-                    btn.classList.remove('border-white/10', 'bg-slate-900/60', 'text-slate-300');
+                    btn.classList.add('active', 'text-white');
+                    btn.classList.remove('text-slate-300');
                     state.layoutMode = btn.dataset.layout;
                 });
             });
 
-            // VRM Upload handling
-            const vrmInput = document.getElementById('vrm-upload');
-            const builtInBtn = document.getElementById('btn-use-builtin');
+            // Start Encounter
+            async function startRound() {
+                materiaAudio.playConfirm();
+                document.getElementById('menu-modal').classList.add('hidden');
+                document.getElementById('victory-modal').classList.add('hidden');
+                document.getElementById('victory-modal').classList.remove('flex');
 
-            vrmInput.addEventListener('change', (e) => {
-                const file = e.target.files[0];
-                if (!file) return;
-                if (state.vrmFileUrl) URL.revokeObjectURL(state.vrmFileUrl);
+                await loadAndSpawnClones();
 
-                state.vrmFileUrl = URL.createObjectURL(file);
-                state.vrmFileName = file.name;
-                state.usingBuiltIn = false;
+                document.getElementById('hud').classList.remove('hidden');
+                document.getElementById('hud').classList.add('flex');
+                document.getElementById('controls-overlay').classList.remove('hidden');
+                document.getElementById('controls-overlay').classList.add('flex');
 
-                document.getElementById('upload-label').textContent = `${file.name} (Preloading...)`;
-                builtInBtn.classList.remove('border-indigo-500', 'bg-indigo-600/20');
-                builtInBtn.classList.add('border-white/10', 'bg-slate-900/50');
-                vrmInput.parentElement.classList.add('border-indigo-500', 'bg-indigo-600/20');
+                state.penaltySeconds = 0;
+                state.startTime = performance.now();
+                state.isVictory = false;
+                state.isPlaying = true;
+            }
 
-                // Immediately preload VRM instances into object pool in the background
-                preloadVrmPool(state.vrmFileUrl, Math.max(state.cloneCount, 49));
-            });
+            document.getElementById('btn-start').addEventListener('click', startRound);
+            document.getElementById('btn-play-again').addEventListener('click', startRound);
 
-            builtInBtn.addEventListener('click', () => {
-                state.usingBuiltIn = true;
-                builtInBtn.classList.add('border-indigo-500', 'bg-indigo-600/20');
-                builtInBtn.classList.remove('border-white/10', 'bg-slate-900/50');
-                vrmInput.parentElement.classList.remove('border-indigo-500', 'bg-indigo-600/20');
-                document.getElementById('upload-label').textContent = 'Upload .VRM File';
-            });
-
-            // Action Buttons
-            document.getElementById('btn-start').addEventListener('click', loadAndSpawnClones);
-            document.getElementById('btn-play-again').addEventListener('click', loadAndSpawnClones);
-
-            const returnToMenu = () => {
+            // Return to Menu
+            function returnToMenu() {
+                materiaAudio.playConfirm();
                 state.isPlaying = false;
                 state.isVictory = false;
                 document.getElementById('hud').classList.add('hidden');
+                document.getElementById('hud').classList.remove('flex');
                 document.getElementById('controls-overlay').classList.add('hidden');
                 document.getElementById('victory-modal').classList.add('hidden');
+                document.getElementById('victory-modal').classList.remove('flex');
                 document.getElementById('menu-modal').classList.remove('hidden');
-            };
+            }
 
             document.getElementById('btn-quit').addEventListener('click', returnToMenu);
             document.getElementById('btn-vic-menu').addEventListener('click', returnToMenu);
-            document.getElementById('btn-reset-cam').addEventListener('click', resetCameraView);
-            document.getElementById('mob-recenter').addEventListener('click', resetCameraView);
+
+            // Recenter camera
+            document.getElementById('btn-reset-cam').addEventListener('click', () => {
+                materiaAudio.playConfirm();
+                resetCameraView();
+            });
+            document.getElementById('mob-recenter').addEventListener('click', () => {
+                materiaAudio.playConfirm();
+                resetCameraView();
+            });
         }
 
-        // Boot application
         window.addEventListener('DOMContentLoaded', async () => {
-            setupUI();
+            bindUIEvents();
+            applyLanguage('en');
             await initThree();
+            // Immediately begin preloading default Shogeko.vrm into object pool
+            preloadVrmPool(DEFAULT_VRM_URLS, 49, DEFAULT_VRM_NAME);
         });
     </script>
 </body>
