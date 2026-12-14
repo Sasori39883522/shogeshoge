@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VRM Odd-One-Out 3D</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Import Map for Three.js WebGPU & Three-VRM -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.webgpu.js",
+            "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.webgpu.js",
+            "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.tsl.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+            "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.3.3/lib/three-vrm.module.min.js"
+        }
+    }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            background-color: #090d16;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            outline: none;
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+        }
+        .btn-glow {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-glow:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.5);
+        }
+        .btn-glow:active {
+            transform: translateY(0px) scale(0.98);
+        }
+        /* Custom range slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #818cf8;
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 0 10px rgba(129, 140, 248, 0.8);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 0.4; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+        .animate-pulse-slow {
+            animation: pulse-ring 3s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="text-slate-100 antialiased">
+
+    <!-- 3D Viewport Container -->
+    <div id="canvas-container" class="fixed inset-0 z-0"></div>
+
+    <!-- Top HUD (Visible during gameplay) -->
+    <div id="hud" class="fixed top-0 left-0 right-0 z-20 p-4 sm:p-6 pointer-events-none hidden flex-col sm:flex-row justify-between items-center gap-3">
+        <div class="flex items-center gap-3 pointer-events-auto">
+            <button id="btn-quit" class="glass-panel px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800/80 transition flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                <span>Menu</span>
+            </button>
+            <div class="glass-panel px-4 py-2 rounded-xl flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="renderer-badge" class="text-xs font-mono uppercase tracking-wider text-slate-300">WebGPU</span>
+            </div>
+        </div>
+
+        <!-- Timer & Target Hint -->
+        <div class="glass-panel px-6 py-2.5 rounded-2xl flex items-center gap-6 pointer-events-auto">
+            <div class="text-center">
+                <div class="text-[10px] uppercase tracking-widest text-slate-400 font-semibold">Time</div>
+                <div id="timer-display" class="font-display text-2xl sm:text-3xl font-bold text-indigo-400 tabular-nums">00.00s</div>
+            </div>
+            <div class="h-8 w-px bg-white/10"></div>
+            <div class="text-center">
+                <div class="text-[10px] uppercase tracking-widest text-slate-400 font-semibold">Clones</div>
+                <div id="clones-count-display" class="font-display text-lg sm:text-xl font-bold text-white">16</div>
+            </div>
+            <div class="h-8 w-px bg-white/10 hidden md:block"></div>
+            <div class="hidden md:block text-left">
+                <div class="text-[10px] uppercase tracking-widest text-slate-400 font-semibold">Target Clue</div>
+                <div id="clue-display" class="text-xs font-medium text-amber-300">Find the unique expression!</div>
+            </div>
+        </div>
+
+        <!-- Camera Reset -->
+        <div class="pointer-events-auto hidden sm:block">
+            <button id="btn-reset-cam" class="glass-panel px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800/80 transition flex items-center gap-2" title="Reset Camera View">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                <span>Recenter</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Feedback Toast (For wrong taps or alerts) -->
+    <div id="toast-container" class="fixed top-24 left-1/2 -translate-x-1/2 z-30 pointer-events-none transition-all duration-300 opacity-0 transform -translate-y-4">
+        <div id="toast-box" class="px-5 py-2.5 rounded-full font-semibold text-sm shadow-xl border backdrop-blur-md flex items-center gap-2">
+            <span id="toast-icon">⚠️</span>
+            <span id="toast-text">Wrong clone! +2.0s penalty</span>
+        </div>
+    </div>
+
+    <!-- Navigation Controls Helper & Mobile D-Pad -->
+    <div id="controls-overlay" class="fixed bottom-4 left-4 right-4 z-20 pointer-events-none hidden flex justify-between items-end">
+        <!-- Desktop / Touch instructions -->
+        <div class="glass-panel px-4 py-3 rounded-2xl text-xs text-slate-300 max-w-xs hidden sm:block">
+            <div class="font-semibold text-white mb-1">Navigation Controls</div>
+            <ul class="space-y-1 text-slate-400">
+                <li><span class="text-indigo-400 font-mono">WASD / Arrows</span> : Fly through clones</li>
+                <li><span class="text-indigo-400 font-mono">Drag / Right-Click</span> : Orbit & Pan</li>
+                <li><span class="text-indigo-400 font-mono">Scroll / Pinch</span> : Zoom in/out</li>
+                <li><span class="text-emerald-400 font-mono">Click / Tap Face</span> : Select odd one out</li>
+            </ul>
+        </div>
+
+        <!-- Mobile Virtual Joystick / Movement Pad -->
+        <div class="sm:hidden pointer-events-auto flex items-center gap-2 ml-auto">
+            <button id="mob-recenter" class="glass-panel p-3.5 rounded-2xl text-slate-200 active:bg-indigo-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            </button>
+            <div class="grid grid-cols-3 gap-1.5 glass-panel p-2 rounded-2xl">
+                <div></div>
+                <button data-dir="forward" class="nav-btn w-11 h-11 rounded-xl bg-white/10 active:bg-indigo-500 flex items-center justify-center text-white font-bold">▲</button>
+                <div></div>
+                <button data-dir="left" class="nav-btn w-11 h-11 rounded-xl bg-white/10 active:bg-indigo-500 flex items-center justify-center text-white font-bold">◀</button>
+                <button data-dir="backward" class="nav-btn w-11 h-11 rounded-xl bg-white/10 active:bg-indigo-500 flex items-center justify-center text-white font-bold">▼</button>
+                <button data-dir="right" class="nav-btn w-11 h-11 rounded-xl bg-white/10 active:bg-indigo-500 flex items-center justify-center text-white font-bold">▶</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Menu Modal -->
+    <div id="menu-modal" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm overflow-y-auto">
+        <div class="glass-panel w-full max-w-lg rounded-3xl p-6 sm:p-8 my-auto relative overflow-hidden">
+            <!-- Decorative gradient blob -->
+            <div class="absolute -top-24 -right-24 w-48 h-48 bg-indigo-600/30 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-fuchsia-600/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                        Three.js WebGPU Edition
+                    </span>
+                    <span id="menu-gpu-status" class="text-xs font-mono text-emerald-400">Initializing GPU...</span>
+                </div>
+
+                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-white mb-2">
+                    Odd Face Out <span class="text-indigo-400">3D</span>
+                </h1>
+                <p class="text-slate-400 text-sm mb-6">
+                    Navigate through a 3D crowd of VRM clones and tap the one making a different facial expression as fast as possible.
+                </p>
+
+                <!-- Step 1: VRM Model Selection -->
+                <div class="mb-6">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                        1. Choose Avatar Model (.vrm)
+                    </label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label for="vrm-upload" class="cursor-pointer group relative flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-dashed border-slate-600 hover:border-indigo-400 bg-slate-900/50 hover:bg-indigo-950/30 transition text-center">
+                            <svg class="w-6 h-6 text-indigo-400 mb-1.5 group-hover:scale-110 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                            <span id="upload-label" class="text-sm font-semibold text-white truncate max-w-full px-2">Upload .VRM File</span>
+                            <span class="text-[11px] text-slate-400 mt-0.5">Supports VRM 0.x & 1.0</span>
+                            <input id="vrm-upload" type="file" accept=".vrm" class="hidden" />
+                        </label>
+
+                        <button id="btn-use-builtin" type="button" class="flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-indigo-500 bg-indigo-600/20 text-center transition">
+                            <div class="w-6 h-6 rounded-full bg-indigo-500/30 text-indigo-300 flex items-center justify-center mb-1.5 font-bold text-xs">3D</div>
+                            <span class="text-sm font-semibold text-white">Built-in Cyber Bot</span>
+                            <span class="text-[11px] text-indigo-300 mt-0.5">Ready to play instantly</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Difficulty Selection -->
+                <div class="mb-6">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                        2. Select Difficulty (Clone Count)
+                    </label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="difficulty-grid">
+                        <button type="button" data-diff="easy" data-count="16" class="diff-btn active p-3 rounded-xl border border-indigo-500 bg-indigo-600/25 text-center transition">
+                            <div class="font-display font-bold text-white text-base">Easy</div>
+                            <div class="text-xs text-indigo-300 font-mono">16 Clones</div>
+                        </button>
+                        <button type="button" data-diff="medium" data-count="49" class="diff-btn p-3 rounded-xl border border-white/10 bg-slate-900/60 hover:bg-slate-800/80 text-center transition">
+                            <div class="font-display font-bold text-white text-base">Medium</div>
+                            <div class="text-xs text-slate-400 font-mono">49 Clones</div>
+                        </button>
+                        <button type="button" data-diff="hard" data-count="100" class="diff-btn p-3 rounded-xl border border-white/10 bg-slate-900/60 hover:bg-slate-800/80 text-center transition">
+                            <div class="font-display font-bold text-white text-base">Hard</div>
+                            <div class="text-xs text-slate-400 font-mono">100 Clones</div>
+                        </button>
+                        <button type="button" data-diff="custom" data-count="36" class="diff-btn p-3 rounded-xl border border-white/10 bg-slate-900/60 hover:bg-slate-800/80 text-center transition">
+                            <div class="font-display font-bold text-white text-base">Custom</div>
+                            <div class="text-xs text-slate-400 font-mono" id="custom-badge-count">36 Clones</div>
+                        </button>
+                    </div>
+
+                    <!-- Custom Difficulty Drawer -->
+                    <div id="custom-settings" class="hidden mt-3 p-4 rounded-2xl bg-slate-900/80 border border-white/10">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-medium text-slate-300">Custom Clone Count</span>
+                            <span id="custom-slider-val" class="font-mono font-bold text-indigo-400 text-sm">36</span>
+                        </div>
+                        <input id="custom-slider" type="range" min="4" max="150" value="36" class="w-full" />
+                        <div class="flex justify-between text-[10px] text-slate-500 mt-1 font-mono">
+                            <span>4 (Min)</span>
+                            <span>75</span>
+                            <span>150 (Max)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Arrangement Mode -->
+                <div class="mb-7">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                        3. 3D Space Formation
+                    </label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" data-layout="volume" class="layout-btn active py-2.5 px-3 rounded-xl border border-indigo-500 bg-indigo-600/25 text-xs font-semibold text-white transition">
+                            3D Floating Volume
+                        </button>
+                        <button type="button" data-layout="stadium" class="layout-btn py-2.5 px-3 rounded-xl border border-white/10 bg-slate-900/60 hover:bg-slate-800 text-xs font-semibold text-slate-300 transition">
+                            3D Amphitheater Grid
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Start Button -->
+                <button id="btn-start" class="btn-glow w-full py-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white font-display font-bold text-lg tracking-wide shadow-lg flex items-center justify-center gap-2">
+                    <span>Spawn Clones & Start</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md">
+        <div class="text-center p-6">
+            <div class="w-16 h-16 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin mx-auto mb-4"></div>
+            <h3 id="loading-title" class="font-display text-xl font-bold text-white">Cloning Avatars...</h3>
+            <p id="loading-sub" class="text-sm text-slate-400 mt-1">Preparing WebGPU buffers & expressions</p>
+        </div>
+    </div>
+
+    <!-- Victory Modal -->
+    <div id="victory-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md">
+        <div class="glass-panel w-full max-w-md rounded-3xl p-8 text-center relative overflow-hidden">
+            <div class="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto mb-4 text-3xl">
+                🎯
+            </div>
+            <h2 class="font-display text-3xl font-bold text-white mb-1">Target Located!</h2>
+            <p class="text-slate-400 text-sm mb-6">You spotted the impostor expression in the crowd.</p>
+
+            <div class="grid grid-cols-2 gap-3 mb-6">
+                <div class="p-4 rounded-2xl bg-slate-900/80 border border-white/10">
+                    <div class="text-xs text-slate-400 uppercase tracking-wider">Final Time</div>
+                    <div id="vic-time" class="font-display text-2xl font-bold text-emerald-400 mt-1">12.45s</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-900/80 border border-white/10">
+                    <div class="text-xs text-slate-400 uppercase tracking-wider">Difficulty</div>
+                    <div id="vic-diff" class="font-display text-xl font-bold text-indigo-300 mt-1">Medium (49)</div>
+                </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-indigo-950/40 border border-indigo-500/20 text-xs text-indigo-200 mb-6">
+                Crowd Expression: <strong id="vic-crowd-exp" class="text-white">Happy</strong> &nbsp;|&nbsp;
+                Odd Expression: <strong id="vic-odd-exp" class="text-amber-300">Surprised</strong>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button id="btn-play-again" class="btn-glow flex-1 py-3.5 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-display font-bold text-sm transition">
+                    Play Again
+                </button>
+                <button id="btn-vic-menu" class="flex-1 py-3.5 px-5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-display font-bold text-sm transition">
+                    Change Settings
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+        import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+        import { VRMLoaderPlugin, VRMUtils, MToonMaterialLoaderPlugin } from '@pixiv/three-vrm';
+
+        // =========================================================================
+        // 1. STATE & CONFIGURATION
+        // =========================================================================
+        const state = {
+            isPlaying: false,
+            isVictory: false,
+            difficulty: 'easy',
+            cloneCount: 16,
+            layoutMode: 'volume', // 'volume' or 'stadium'
+            vrmFileUrl: null,
+            vrmFileName: null,
+            usingBuiltIn: true,
+            startTime: 0,
+            penaltySeconds: 0,
+            elapsedSeconds: 0,
+            targetIndex: -1,
+            crowdExpression: '',
+            oddExpression: '',
+            clones: [], // { root, headBone, vrm, isTarget, basePos, phase }
+            vrmPool: [], // Preloaded VRM instances ready for instant reuse
+            vrmPoolUrl: null,
+            vrmPreloadPromise: null,
+            vrmAvailableExpressions: [],
+            keysPressed: {},
+            mobileMove: { forward: false, backward: false, left: false, right: false }
+        };
+
+        // Main, easily distinguishable VRM facial expressions (omitting subtle mouth shapes)
+        const EXPRESSION_POOL = [
+            { id: 'happy', label: 'Happy / Smiling' },
+            { id: 'angry', label: 'Angry / Furious' },
+            { id: 'sad', label: 'Sad / Sorrows' },
+            { id: 'surprised', label: 'Surprised / Shocked' },
+            { id: 'relaxed', label: 'Relaxed / Smug' },
+            // { id: 'blink', label: 'Eyes Closed' }
+        ];
+
+        // =========================================================================
+        // 2. THREE.JS WEBGPU RENDERER & SCENE SETUP
+        // =========================================================================
+        let renderer, scene, camera, controls;
+        let raycaster = new THREE.Raycaster();
+        let pointer = new THREE.Vector2();
+        let clock = new THREE.Clock();
+        let clonesGroup = new THREE.Group();
+        let selectionRing = null;
+        let particlesMesh = null;
+
+        async function initThree() {
+            const container = document.getElementById('canvas-container');
+
+            // Initialize WebGPURenderer (automatically falls back to WebGL2 if WebGPU is unavailable)
+            renderer = new THREE.WebGPURenderer({ antialias: true, powerPreference: 'high-performance' });
+            await renderer.init();
+
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.1;
+            container.appendChild(renderer.domElement);
+
+            // Detect backend type for UI badge
+            const isWebGPU = renderer.backend && renderer.backend.isWebGPUBackend;
+            const badgeText = isWebGPU ? 'WebGPU Active' : 'WebGL2 Fallback';
+            document.getElementById('renderer-badge').textContent = badgeText;
+            document.getElementById('menu-gpu-status').textContent = `● ${badgeText}`;
+
+            // Scene
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x1b264f);
+            scene.fog = new THREE.FogExp2(0x2b3668, 0.011);
+
+            // Camera
+            camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 250);
+            camera.position.set(0, 2.5, 11);
+
+            // OrbitControls for smooth mouse & touch navigation
+            controls = new OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.06;
+            controls.maxDistance = 60;
+            controls.minDistance = 0.8;
+            controls.target.set(0, 1.2, 0);
+
+            // Anime-style lighting: sky/ground hemisphere, warm golden key, cool cyan rim & magenta bounce
+            const hemiLight = new THREE.HemisphereLight(0xa5d8ff, 0xfbcfe8, 1.35);
+            hemiLight.position.set(0, 30, 0);
+            scene.add(hemiLight);
+
+            const keyLight = new THREE.DirectionalLight(0xfff5e4, 2.4);
+            keyLight.position.set(10, 18, 14);
+            scene.add(keyLight);
+
+            const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.7);
+            rimLight.position.set(-12, 8, -12);
+            scene.add(rimLight);
+
+            const bounceLight = new THREE.DirectionalLight(0xf472b6, 1.1);
+            bounceLight.position.set(0, -10, 10);
+            scene.add(bounceLight);
+
+            // Stylized anime sky dome, pastel stage grid & floating sakura/sparkle motes
+            createEnvironment();
+
+            scene.add(clonesGroup);
+
+            // Target highlight ring (shown on victory)
+            const ringGeo = new THREE.RingGeometry(0.45, 0.55, 32);
+            const ringMat = new THREE.MeshBasicMaterial({ color: 0x34d399, side: THREE.DoubleSide });
+            selectionRing = new THREE.Mesh(ringGeo, ringMat);
+            selectionRing.visible = false;
+            scene.add(selectionRing);
+
+            // Event Listeners
+            window.addEventListener('resize', onWindowResize);
+            setupInputHandlers();
+
+            // Start render loop
+            renderer.setAnimationLoop(animate);
+        }
+
+        function createEnvironment() {
+            // Stylized Anime Twilight-Sunset Sky Dome using canvas gradient texture
+            const skyCanvas = document.createElement('canvas');
+            skyCanvas.width = 32;
+            skyCanvas.height = 512;
+            const ctx = skyCanvas.getContext('2d');
+            const grad = ctx.createLinearGradient(0, 0, 0, 512);
+            grad.addColorStop(0.0, '#0f172a');   // Deep zenith indigo
+            grad.addColorStop(0.32, '#1e3a8a');  // Vibrant anime royal blue
+            grad.addColorStop(0.55, '#4f46e5');  // Crisp periwinkle
+            grad.addColorStop(0.74, '#ec4899');  // Magenta twilight band
+            grad.addColorStop(0.88, '#fda4af');  // Warm pastel sakura horizon
+            grad.addColorStop(1.0, '#fef08a');   // Soft golden horizon glow
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 32, 512);
+
+            const skyTex = new THREE.CanvasTexture(skyCanvas);
+            skyTex.colorSpace = THREE.SRGBColorSpace;
+            const skyDome = new THREE.Mesh(
+                new THREE.SphereGeometry(140, 32, 24),
+                new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })
+            );
+            scene.add(skyDome);
+
+            // Stylized pastel grid floor
+            const gridHelper = new THREE.GridHelper(90, 45, 0xf472b6, 0x6366f1);
+            gridHelper.position.y = -4;
+            gridHelper.material.transparent = true;
+            gridHelper.material.opacity = 0.28;
+            scene.add(gridHelper);
+
+            // Floating anime light motes / sakura sparkles
+            const particleCount = 450;
+            const positions = new Float32Array(particleCount * 3);
+            for (let i = 0; i < particleCount * 3; i += 3) {
+                positions[i] = (Math.random() - 0.5) * 65;
+                positions[i + 1] = (Math.random() - 0.5) * 42;
+                positions[i + 2] = (Math.random() - 0.5) * 65;
+            }
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            const mat = new THREE.PointsMaterial({
+                color: 0xfde047,
+                size: 0.18,
+                transparent: true,
+                opacity: 0.75
+            });
+            particlesMesh = new THREE.Points(geo, mat);
+            scene.add(particlesMesh);
+        }
+
+        // =========================================================================
+        // 3. BUILT-IN PROCEDURAL EXPRESSIVE BOT (FOR INSTANT PLAY WITHOUT VRM)
+        // =========================================================================
+        let sharedToonGradient = null;
+        function getToonGradientMap() {
+            if (!sharedToonGradient) {
+                // Use 4-channel RGBAFormat for full WebGPU texture binding compatibility
+                const rgba = new Uint8Array([
+                    110, 110, 110, 255,
+                    195, 195, 195, 255,
+                    255, 255, 255, 255
+                ]);
+                sharedToonGradient = new THREE.DataTexture(rgba, 3, 1, THREE.RGBAFormat);
+                sharedToonGradient.minFilter = THREE.NearestFilter;
+                sharedToonGradient.magFilter = THREE.NearestFilter;
+                sharedToonGradient.generateMipmaps = false;
+                sharedToonGradient.needsUpdate = true;
+            }
+            return sharedToonGradient;
+        }
+
+        function createBuiltInAvatar(expressionId) {
+            const root = new THREE.Group();
+            const gradientMap = getToonGradientMap();
+
+            // Materials using WebGPU-compatible MeshToonMaterial
+            const headMat = new THREE.MeshToonMaterial({ color: 0xf8fafc, gradientMap });
+            const visorMat = new THREE.MeshToonMaterial({ color: 0x0f172a, gradientMap });
+            const accentMat = new THREE.MeshToonMaterial({ color: 0x6366f1, gradientMap });
+            const glowMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+            const blushMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.0 });
+
+            if (expressionId === 'angry') glowMat.color.setHex(0xf43f5e);
+            if (expressionId === 'happy') glowMat.color.setHex(0x34d399);
+            if (expressionId === 'surprised') glowMat.color.setHex(0xfbbf24);
+            if (expressionId === 'sad') glowMat.color.setHex(0x60a5fa);
+
+            // Head Capsule / Sphere
+            const headGroup = new THREE.Group();
+            headGroup.position.set(0, 1.35, 0);
+            root.add(headGroup);
+
+            const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.36, 28, 24), headMat);
+            headGroup.add(headMesh);
+
+            // Visor Face Screen
+            const visor = new THREE.Mesh(new THREE.SphereGeometry(0.33, 24, 20, 0, Math.PI * 2, 0, Math.PI * 0.55), visorMat);
+            visor.rotation.x = Math.PI * 0.48;
+            visor.position.z = 0.055;
+            headGroup.add(visor);
+
+            // Ear Pods
+            const earGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.08, 16);
+            earGeo.rotateZ(Math.PI / 2);
+            const leftEar = new THREE.Mesh(earGeo, accentMat);
+            leftEar.position.set(-0.36, 0, 0);
+            const rightEar = new THREE.Mesh(earGeo, accentMat);
+            rightEar.position.set(0.36, 0, 0);
+            headGroup.add(leftEar, rightEar);
+
+            // Antenna
+            const antStem = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.02, 0.22, 8), accentMat);
+            antStem.position.set(0, 0.44, 0);
+            const antOrb = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 12), glowMat);
+            antOrb.position.set(0, 0.56, 0);
+            headGroup.add(antStem, antOrb);
+
+            // Torso Bust
+            const body = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 0.45, 20), accentMat);
+            body.position.set(0, 0.82, 0);
+            root.add(body);
+
+            // Facial Features (Eyes, Brows, Mouth) placed on front of visor (+Z)
+            const faceZ = 0.365;
+            const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.048, 16, 16), glowMat);
+            const rightEye = new THREE.Mesh(new THREE.SphereGeometry(0.048, 16, 16), glowMat);
+            leftEye.position.set(-0.12, 0.04, faceZ);
+            rightEye.position.set(0.12, 0.04, faceZ);
+
+            // Eyebrows
+            const browGeo = new THREE.BoxGeometry(0.11, 0.022, 0.02);
+            const leftBrow = new THREE.Mesh(browGeo, glowMat);
+            const rightBrow = new THREE.Mesh(browGeo, glowMat);
+            leftBrow.position.set(-0.12, 0.12, faceZ);
+            rightBrow.position.set(0.12, 0.12, faceZ);
+
+            // Mouth
+            let mouth;
+            if (expressionId === 'happy') {
+                // Curved upward smile
+                mouth = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.016, 10, 20, Math.PI), glowMat);
+                mouth.rotation.z = Math.PI;
+                mouth.position.set(0, -0.05, faceZ + 0.01);
+                leftEye.scale.set(1.1, 0.55, 0.6);
+                rightEye.scale.set(1.1, 0.55, 0.6);
+                leftBrow.position.y += 0.02;
+                rightBrow.position.y += 0.02;
+            } else if (expressionId === 'angry') {
+                // Frown + slanted brows
+                mouth = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.016, 10, 20, Math.PI), glowMat);
+                mouth.position.set(0, -0.10, faceZ + 0.01);
+                leftBrow.rotation.z = -0.45;
+                rightBrow.rotation.z = 0.45;
+                leftBrow.position.y -= 0.02;
+                rightBrow.position.y -= 0.02;
+                leftEye.scale.set(1, 0.7, 0.6);
+                rightEye.scale.set(1, 0.7, 0.6);
+            } else if (expressionId === 'sad') {
+                // Droopy brows & frown
+                mouth = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.015, 10, 20, Math.PI), glowMat);
+                mouth.position.set(0, -0.10, faceZ + 0.01);
+                leftBrow.rotation.z = 0.4;
+                rightBrow.rotation.z = -0.4;
+                leftEye.scale.set(0.9, 0.75, 0.6);
+                rightEye.scale.set(0.9, 0.75, 0.6);
+            } else if (expressionId === 'surprised') {
+                // Wide eyes + O mouth
+                mouth = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.015, 12, 24), glowMat);
+                mouth.position.set(0, -0.08, faceZ + 0.01);
+                leftEye.scale.set(1.3, 1.3, 0.6);
+                rightEye.scale.set(1.3, 1.3, 0.6);
+                leftBrow.position.y += 0.04;
+                rightBrow.position.y += 0.04;
+            } else if (expressionId === 'blink') {
+                // Closed flat line eyes + tiny cat mouth
+                leftEye.scale.set(1.2, 0.15, 0.6);
+                rightEye.scale.set(1.2, 0.15, 0.6);
+                mouth = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.016, 0.02), glowMat);
+                mouth.position.set(0, -0.07, faceZ + 0.01);
+            } else if (expressionId === 'aa' || expressionId === 'oh') {
+                // Open singing/shouting mouth
+                const rX = expressionId === 'aa' ? 0.065 : 0.042;
+                const rY = expressionId === 'aa' ? 0.075 : 0.055;
+                mouth = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 16), glowMat);
+                mouth.scale.set(rX, rY, 0.02);
+                mouth.position.set(0, -0.075, faceZ + 0.01);
+            } else {
+                // Relaxed / Smug
+                leftEye.scale.set(1.15, 0.35, 0.6);
+                rightEye.scale.set(1.15, 0.35, 0.6);
+                mouth = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.018, 0.02), glowMat);
+                mouth.rotation.z = 0.15;
+                mouth.position.set(0.01, -0.07, faceZ + 0.01);
+            }
+
+            headGroup.add(leftEye, rightEye, leftBrow, rightBrow, mouth);
+
+            return { root, headBone: headGroup, vrm: null };
+        }
+
+        // =========================================================================
+        // 4. VRM LOADING & CLONING PIPELINE
+        // =========================================================================
+        function createWebGPUCompatibleVRMPlugin(parser) {
+            // Use Three.js WebGPU-compatible MeshToonMaterial for cel-shaded VRM rendering
+            const mtoonPlugin = new MToonMaterialLoaderPlugin(parser, {
+                materialType: THREE.MeshToonMaterial
+            });
+            return new VRMLoaderPlugin(parser, {
+                mtoonMaterialPlugin: mtoonPlugin
+            });
+        }
+
+        function disposeVrmPool() {
+            state.vrmPool.forEach(item => {
+                if (item.vrm && item.vrm.scene) {
+                    VRMUtils.deepDispose(item.vrm.scene);
+                }
+            });
+            state.vrmPool = [];
+            state.vrmPoolUrl = null;
+            state.vrmAvailableExpressions = [];
+        }
+
+        async function buildPreparedVrmInstance(loader, url) {
+            const gltf = await loader.loadAsync(url);
+            const vrm = gltf.userData.vrm;
+            if (!vrm) {
+                throw new Error('Parsed file did not contain valid VRM data.');
+            }
+
+            // Preserve original SkinnedMesh skeletons & morphAttributes intact
+            normalizeVrmForwardOrientation(vrm);
+
+            const gradientMap = getToonGradientMap();
+            vrm.scene.traverse((child) => {
+                if (child.isMesh) {
+                    if (child.geometry && child.geometry.morphAttributes && child.geometry.morphAttributes.position) {
+                        child.updateMorphTargets();
+                        // Store pristine base vertex positions for guaranteed CPU+GPU morph deformation
+                        const posAttr = child.geometry.attributes.position;
+                        if (posAttr && !child.userData.basePositions) {
+                            child.userData.basePositions = new Float32Array(posAttr.array);
+                        }
+                    }
+                    if (child.material) {
+                        const mats = Array.isArray(child.material) ? child.material : [child.material];
+                        mats.forEach((mat) => {
+                            if (mat.isMeshToonMaterial && !mat.gradientMap) {
+                                mat.gradientMap = gradientMap;
+                            }
+                            mat.needsUpdate = true;
+                        });
+                    }
+                }
+            });
+
+            if (vrm.humanoid) {
+                const leftUpperArm = vrm.humanoid.getNormalizedBoneNode('leftUpperArm');
+                const rightUpperArm = vrm.humanoid.getNormalizedBoneNode('rightUpperArm');
+                if (leftUpperArm) leftUpperArm.rotation.z = 1.15;
+                if (rightUpperArm) rightUpperArm.rotation.z = -1.15;
+            }
+
+            const headBone = vrm.humanoid ? vrm.humanoid.getNormalizedBoneNode('head') : null;
+            return { vrm, headBone };
+        }
+
+        function preloadVrmPool(url, targetCount = 16) {
+            if (state.vrmPoolUrl !== url) {
+                disposeVrmPool();
+                state.vrmPoolUrl = url;
+            }
+
+            const needed = Math.max(0, targetCount - state.vrmPool.length);
+            if (needed === 0) return Promise.resolve();
+
+            const statusEl = document.getElementById('upload-label');
+            const loader = new GLTFLoader();
+            loader.register((parser) => createWebGPUCompatibleVRMPlugin(parser));
+
+            const task = (async () => {
+                try {
+                    const batchSize = 6;
+                    for (let i = 0; i < needed; i += batchSize) {
+                        if (state.vrmPoolUrl !== url) return; // Aborted by newer upload
+                        const count = Math.min(batchSize, needed - i);
+                        const batch = await Promise.all(
+                            Array.from({ length: count }, () => buildPreparedVrmInstance(loader, url))
+                        );
+                        if (state.vrmPoolUrl !== url) return;
+
+                        state.vrmPool.push(...batch);
+                        if (state.vrmAvailableExpressions.length === 0 && batch[0].vrm.expressionManager) {
+                            const probeVrm = batch[0].vrm;
+                            const expMgr = probeVrm.expressionManager;
+                            const expMap = expMgr.expressionMap || {};
+
+                            // Collect all meshes that have morphTargetInfluences (integer-indexed blendshapes)
+                            const morphMeshes = [];
+                            probeVrm.scene.traverse((child) => {
+                                if (child.isMesh && child.morphTargetInfluences && child.morphTargetInfluences.length > 0) {
+                                    morphMeshes.push(child);
+                                }
+                            });
+
+                            // Probe each expression by actually applying it and reading the resulting
+                            // integer-indexed morphTargetInfluences vector across all face meshes
+                            const seenSignatures = new Set();
+                            state.vrmAvailableExpressions = Object.keys(expMap).filter((key) => {
+                                Object.keys(expMap).forEach((k) => expMgr.setValue(k, 0));
+                                morphMeshes.forEach((m) => m.morphTargetInfluences.fill(0));
+
+                                expMgr.setValue(key, 1.0);
+                                expMgr.update();
+
+                                const activeIndices = [];
+                                morphMeshes.forEach((m, mIdx) => {
+                                    for (let idx = 0; idx < m.morphTargetInfluences.length; idx++) {
+                                        const w = m.morphTargetInfluences[idx];
+                                        if (Math.abs(w) > 0.01) {
+                                            activeIndices.push(`${mIdx}:${idx}=${w.toFixed(2)}`);
+                                        }
+                                    }
+                                });
+
+                                const sig = activeIndices.join('|');
+                                if (!sig || seenSignatures.has(sig)) return false;
+                                seenSignatures.add(sig);
+                                return true;
+                            });
+
+                            // Reset probe VRM back to neutral
+                            Object.keys(expMap).forEach((k) => expMgr.setValue(k, 0));
+                            morphMeshes.forEach((m) => m.morphTargetInfluences.fill(0));
+                            expMgr.update();
+                        }
+
+                        if (!state.isPlaying && state.vrmFileName) {
+                            statusEl.textContent = `${state.vrmFileName} (${state.vrmPool.length} pooled)`;
+                        }
+                    }
+                    if (!state.isPlaying && state.vrmFileName && state.vrmPoolUrl === url) {
+                        statusEl.textContent = `${state.vrmFileName} ✓ (${state.vrmPool.length} ready)`;
+                    }
+                } catch (err) {
+                    console.error('VRM Preload Error:', err);
+                    if (state.vrmPoolUrl === url) {
+                        showToast(`VRM preload error: ${err.message || 'Invalid VRM'}`, true);
+                    }
+                }
+            })();
+
+            state.vrmPreloadPromise = task;
+            return task;
+        }
+
+        async function loadAndSpawnClones() {
+            showLoading(true, 'Spawning Clones...', `Arranging ${state.cloneCount} avatars in 3D space`);
+
+            // Clear existing clones from scene without disposing pooled VRMs
+            while (clonesGroup.children.length > 0) {
+                clonesGroup.remove(clonesGroup.children[0]);
+            }
+            state.clones = [];
+            selectionRing.visible = false;
+
+            // Pick two distinct expressions
+            const shuffled = [...EXPRESSION_POOL].sort(() => Math.random() - 0.5);
+            const crowdExp = shuffled[0];
+            const oddExp = shuffled[1];
+
+            state.crowdExpression = crowdExp.id;
+            state.oddExpression = oddExp.id;
+            state.targetIndex = Math.floor(Math.random() * state.cloneCount);
+
+            document.getElementById('clue-display').textContent = `Spot the ${oddExp.label.split(' ')[0]} face!`;
+            document.getElementById('clones-count-display').textContent = state.cloneCount;
+
+            // Calculate 3D coordinates for every clone
+            const positions = compute3DPositions(state.cloneCount, state.layoutMode);
+
+            if (state.usingBuiltIn || !state.vrmFileUrl) {
+                // Fast procedural generation
+                for (let i = 0; i < state.cloneCount; i++) {
+                    const isTarget = (i === state.targetIndex);
+                    const exp = isTarget ? oddExp.id : crowdExp.id;
+                    const avatar = createBuiltInAvatar(exp);
+                    setupCloneTransform(avatar.root, positions[i], i, isTarget, avatar.headBone, null, exp);
+                }
+                finishSpawn();
+            } else {
+                // Use preloaded VRM object pool (top up if cloneCount exceeds current pool)
+                try {
+                    if (state.vrmPoolUrl !== state.vrmFileUrl || state.vrmPool.length < state.cloneCount) {
+                        showLoading(true, 'Preparing VRM Pool...', `Loading ${state.cloneCount} clones into memory`);
+                        await preloadVrmPool(state.vrmFileUrl, state.cloneCount);
+                    } else if (state.vrmPreloadPromise) {
+                        await state.vrmPreloadPromise;
+                    }
+
+                    const chosenPairs = selectVrmExpressions(state.vrmAvailableExpressions);
+                    state.crowdExpression = chosenPairs.crowd;
+                    state.oddExpression = chosenPairs.odd;
+                    document.getElementById('clue-display').textContent = `Spot ${chosenPairs.odd.toUpperCase()} among ${chosenPairs.crowd.toUpperCase()}`;
+
+                    // Instantly pull preloaded instances from the pool and apply expressions
+                    for (let i = 0; i < state.cloneCount; i++) {
+                        const pooled = state.vrmPool[i];
+                        const isTarget = (i === state.targetIndex);
+                        const expName = isTarget ? chosenPairs.odd : chosenPairs.crowd;
+
+                        applyVrmExpression(pooled.vrm, expName, true);
+                        pooled.vrm.update(0.016);
+
+                        setupCloneTransform(pooled.vrm.scene, positions[i], i, isTarget, pooled.headBone, pooled.vrm, expName);
+                    }
+                    finishSpawn();
+                } catch (err) {
+                    console.error('VRM Load Error:', err);
+                    showToast(`Failed to load VRM: ${err.message || 'Invalid file'}`, true);
+                    showLoading(false);
+                }
+            }
+        }
+
+        function applyVrmExpression(vrm, expName, bakeGeometry = false) {
+            if (!vrm || !vrm.expressionManager) return;
+            const expMgr = vrm.expressionManager;
+            const allNames = Object.keys(expMgr.expressionMap || {});
+            for (let i = 0; i < allNames.length; i++) {
+                expMgr.setValue(allNames[i], 0);
+            }
+            if (expName && expName !== 'neutral' && expMgr.expressionMap[expName]) {
+                expMgr.setValue(expName, 1.0);
+            }
+            expMgr.update();
+
+            // Bake active morphTargetInfluences directly into vertex positions when expression is assigned
+            // so WebGPU renders the exact facial deformation reliably regardless of shader morph support
+            if (bakeGeometry) {
+                vrm.scene.traverse((child) => {
+                    if (!child.isMesh || !child.userData.basePositions || !child.morphTargetInfluences) return;
+                    const morphPositions = child.geometry.morphAttributes.position;
+                    if (!morphPositions) return;
+
+                    const posAttr = child.geometry.attributes.position;
+                    const dst = posAttr.array;
+                    const base = child.userData.basePositions;
+                    dst.set(base);
+
+                    const influences = child.morphTargetInfluences;
+                    const isRelative = child.geometry.morphTargetsRelative;
+
+                    for (let m = 0; m < morphPositions.length; m++) {
+                        const w = influences[m];
+                        if (!w || Math.abs(w) < 0.001) continue;
+                        const mArr = morphPositions[m].array;
+                        if (isRelative) {
+                            for (let v = 0; v < dst.length; v++) {
+                                dst[v] += mArr[v] * w;
+                            }
+                        } else {
+                            for (let v = 0; v < dst.length; v++) {
+                                dst[v] += (mArr[v] - base[v]) * w;
+                            }
+                        }
+                    }
+                    posAttr.needsUpdate = true;
+                });
+            }
+        }
+
+        function selectVrmExpressions(availableNames) {
+            const lowerMap = {};
+            availableNames.forEach(n => lowerMap[n.toLowerCase()] = n);
+
+            // Only pick primary, clearly distinct facial expressions (no subtle mouth shapes or blink)
+            const candidateGroups = [
+                ['happy', 'joy'],
+                ['angry'],
+                ['sad', 'sorrow'],
+                ['surprised', 'surprise'],
+                ['relaxed', 'fun']
+            ];
+
+            const valid = [];
+            const seen = new Set();
+            candidateGroups.forEach(group => {
+                const found = group.find(alias => lowerMap[alias]);
+                if (found && !seen.has(lowerMap[found])) {
+                    seen.add(lowerMap[found]);
+                    valid.push(lowerMap[found]);
+                }
+            });
+
+            if (valid.length >= 2) {
+                const shuffled = [...valid].sort(() => Math.random() - 0.5);
+                return { crowd: shuffled[0], odd: shuffled[1] };
+            }
+            if (availableNames.length >= 2) {
+                const shuffled = [...availableNames].sort(() => Math.random() - 0.5);
+                return { crowd: shuffled[0], odd: shuffled[1] };
+            }
+            if (availableNames.length === 1) {
+                return { crowd: 'neutral', odd: availableNames[0] };
+            }
+            return { crowd: 'neutral', odd: 'happy' };
+        }
+
+        function normalizeVrmForwardOrientation(vrm) {
+            // 1. Standard VRM 0.x faces +Z natively, whereas VRM 1.0 faces -Z.
+            // VRMUtils.rotateVRM0 converts VRM 0.x to VRM 1.0 (-Z forward).
+            VRMUtils.rotateVRM0(vrm);
+            vrm.scene.updateMatrixWorld(true);
+
+            // 2. Detect actual anatomical forward direction using eye/head/foot bone geometry
+            let forwardZ = -1; // Default assumption after rotateVRM0 is -Z forward
+            if (vrm.humanoid) {
+                const head = vrm.humanoid.getNormalizedBoneNode('head') || vrm.humanoid.getRawBoneNode('head');
+                const leftEye = vrm.humanoid.getNormalizedBoneNode('leftEye') || vrm.humanoid.getRawBoneNode('leftEye');
+                const rightEye = vrm.humanoid.getNormalizedBoneNode('rightEye') || vrm.humanoid.getRawBoneNode('rightEye');
+                const leftToes = vrm.humanoid.getNormalizedBoneNode('leftToes') || vrm.humanoid.getRawBoneNode('leftToes');
+                const leftFoot = vrm.humanoid.getNormalizedBoneNode('leftFoot') || vrm.humanoid.getRawBoneNode('leftFoot');
+
+                const headPos = new THREE.Vector3();
+                const featurePos = new THREE.Vector3();
+
+                if (head && (leftEye || rightEye)) {
+                    head.getWorldPosition(headPos);
+                    if (leftEye && rightEye) {
+                        const lPos = new THREE.Vector3();
+                        const rPos = new THREE.Vector3();
+                        leftEye.getWorldPosition(lPos);
+                        rightEye.getWorldPosition(rPos);
+                        featurePos.addVectors(lPos, rPos).multiplyScalar(0.5);
+                    } else {
+                        (leftEye || rightEye).getWorldPosition(featurePos);
+                    }
+                    forwardZ = featurePos.z - headPos.z;
+                } else if (leftFoot && leftToes) {
+                    leftFoot.getWorldPosition(headPos);
+                    leftToes.getWorldPosition(featurePos);
+                    forwardZ = featurePos.z - headPos.z;
+                } else if (vrm.lookAt && vrm.lookAt.faceFront) {
+                    forwardZ = vrm.lookAt.faceFront.z;
+                }
+            }
+
+            // 3. Wrap in a normalized container rotated so the detected face points toward +Z (the camera)
+            const wrapper = new THREE.Group();
+            if (forwardZ < 0) {
+                vrm.scene.rotation.y += Math.PI;
+            }
+            wrapper.add(vrm.scene);
+            vrm.normalizedRoot = wrapper;
+        }
+        function setupCloneTransform(rootObj, pos, index, isTarget, headBone, vrm, assignedExpression = '') {
+            const container = (vrm && vrm.normalizedRoot) ? vrm.normalizedRoot : rootObj;
+            container.position.copy(pos);
+
+            // Slight natural yaw variation, generally facing the player camera (+Z)
+            const lookTarget = new THREE.Vector3(0, pos.y, 18);
+            container.lookAt(lookTarget);
+
+            // Tag every child mesh with cloneIndex for instant raycast hit detection
+            container.traverse((child) => {
+                if (child.isMesh) {
+                    child.userData.cloneIndex = index;
+                    child.frustumCulled = false; // Prevent skinned mesh culling glitches
+                }
+            });
+
+            clonesGroup.add(container);
+            state.clones.push({
+                root: container,
+                headBone,
+                vrm,
+                assignedExpression,
+                isTarget,
+                basePos: pos.clone(),
+                phase: Math.random() * Math.PI * 2
+            });
+        }
+
+        function compute3DPositions(count, mode) {
+            const positions = [];
+            if (mode === 'stadium') {
+                // Curved 3D Amphitheater / Gallery wall so user can fly along rows
+                const cols = Math.ceil(Math.sqrt(count * 1.4));
+                const rows = Math.ceil(count / cols);
+                const spacingX = 1.75;
+                const spacingY = 1.85;
+                const radius = Math.max(8, cols * 1.1);
+
+                let idx = 0;
+                for (let r = 0; r < rows; r++) {
+                    const y = (r - (rows - 1) / 2) * spacingY + 0.5;
+                    const itemsInRow = Math.min(cols, count - idx);
+                    for (let c = 0; c < itemsInRow; c++) {
+                        const angle = ((c - (itemsInRow - 1) / 2) * spacingX) / radius;
+                        const x = Math.sin(angle) * radius;
+                        const z = -Math.cos(angle) * radius + (radius * 0.45);
+                        positions.push(new THREE.Vector3(x, y, z));
+                        idx++;
+                    }
+                }
+            } else {
+                // 3D Floating Volume (Multi-layered 3D grid with organic jitter)
+                const cubeSide = Math.ceil(Math.cbrt(count));
+                const spacingX = 2.3;
+                const spacingY = 2.2;
+                const spacingZ = 2.6;
+
+                let idx = 0;
+                for (let z = 0; z < cubeSide && idx < count; z++) {
+                    for (let y = 0; y < cubeSide && idx < count; y++) {
+                        for (let x = 0; x < cubeSide && idx < count; x++) {
+                            const px = (x - (cubeSide - 1) / 2) * spacingX + (Math.random() - 0.5) * 0.45;
+                            const py = (y - (cubeSide - 1) / 2) * spacingY + (Math.random() - 0.5) * 0.35 + 0.5;
+                            const pz = -(z * spacingZ) + 2 + (Math.random() - 0.5) * 0.45;
+                            positions.push(new THREE.Vector3(px, py, pz));
+                            idx++;
+                        }
+                    }
+                }
+            }
+            return positions;
+        }
+
+        function finishSpawn() {
+            showLoading(false);
+            resetCameraView();
+            state.startTime = performance.now();
+            state.penaltySeconds = 0;
+            state.isPlaying = true;
+            state.isVictory = false;
+
+            document.getElementById('menu-modal').classList.add('hidden');
+            document.getElementById('victory-modal').classList.add('hidden');
+            document.getElementById('hud').classList.remove('hidden');
+            document.getElementById('hud').classList.add('flex');
+            document.getElementById('controls-overlay').classList.remove('hidden');
+        }
+
+        function resetCameraView() {
+            const dist = Math.min(22, 6 + Math.sqrt(state.cloneCount) * 1.15);
+            camera.position.set(0, 1.8, dist);
+            controls.target.set(0, 0.8, 0);
+            controls.update();
+        }
+
+        // =========================================================================
+        // 5. INTERACTION, RAYCASTING & NAVIGATION
+        // =========================================================================
+        function setupInputHandlers() {
+            const dom = renderer.domElement;
+
+            // Distinguish between camera drag and direct tap/click
+            let downPos = { x: 0, y: 0 };
+            let downTime = 0;
+
+            dom.addEventListener('pointerdown', (e) => {
+                downPos = { x: e.clientX, y: e.clientY };
+                downTime = performance.now();
+            });
+
+            dom.addEventListener('pointerup', (e) => {
+                if (!state.isPlaying || state.isVictory) return;
+                const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+                const duration = performance.now() - downTime;
+
+                // Treat as a tap/click if movement < 10px and quick tap < 400ms
+                if (dist < 10 && duration < 400) {
+                    handleSelectionAt(e.clientX, e.clientY);
+                }
+            });
+
+            // Keyboard WASD / Arrow navigation
+            window.addEventListener('keydown', (e) => {
+                state.keysPressed[e.code] = true;
+                if (e.code === 'Space' && state.isPlaying) {
+                    resetCameraView();
+                }
+            });
+            window.addEventListener('keyup', (e) => {
+                state.keysPressed[e.code] = false;
+            });
+
+            // Mobile On-Screen Directional Buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const dir = btn.dataset.dir;
+                const startMove = (e) => { e.preventDefault(); state.mobileMove[dir] = true; };
+                const stopMove = (e) => { e.preventDefault(); state.mobileMove[dir] = false; };
+                btn.addEventListener('pointerdown', startMove);
+                btn.addEventListener('pointerup', stopMove);
+                btn.addEventListener('pointerleave', stopMove);
+                btn.addEventListener('pointercancel', stopMove);
+            });
+        }
+
+        function handleSelectionAt(clientX, clientY) {
+            pointer.x = (clientX / window.innerWidth) * 2 - 1;
+            pointer.y = -(clientY / window.innerHeight) * 2 + 1;
+
+            raycaster.setFromCamera(pointer, camera);
+            const intersects = raycaster.intersectObjects(clonesGroup.children, true);
+
+            if (intersects.length > 0) {
+                // Find first hit mesh with a cloneIndex
+                const hit = intersects.find(item => item.object.userData.cloneIndex !== undefined);
+                if (hit) {
+                    const pickedIndex = hit.object.userData.cloneIndex;
+                    evaluateClonePick(pickedIndex);
+                }
+            }
+        }
+
+        function evaluateClonePick(index) {
+            const pickedClone = state.clones[index];
+            if (!pickedClone) return;
+
+            if (pickedClone.isTarget) {
+                triggerVictory(pickedClone);
+            } else {
+                // Wrong clone penalty
+                state.penaltySeconds += 2.0;
+                showToast('Wrong face! +2.0s time penalty', true);
+
+                // Little shake animation on wrong clone
+                const origX = pickedClone.basePos.x;
+                let shakeStep = 0;
+                const shakeInterval = setInterval(() => {
+                    shakeStep++;
+                    pickedClone.root.position.x = origX + Math.sin(shakeStep * 1.8) * 0.15;
+                    if (shakeStep > 8) {
+                        pickedClone.root.position.x = origX;
+                        clearInterval(shakeInterval);
+                    }
+                }, 25);
+            }
+        }
+
+        function triggerVictory(targetClone) {
+            state.isPlaying = false;
+            state.isVictory = true;
+
+            const finalTime = state.elapsedSeconds.toFixed(2);
+
+            // Highlight the winning clone in 3D space
+            selectionRing.visible = true;
+            selectionRing.position.copy(targetClone.root.position);
+            selectionRing.position.y += 1.35;
+            selectionRing.lookAt(camera.position);
+
+            // Smoothly focus camera onto the target face
+            const focusOffset = new THREE.Vector3(0, 1.4, 2.2);
+            const targetWorldPos = targetClone.root.position.clone().add(focusOffset);
+            camera.position.lerp(targetWorldPos, 0.65);
+            controls.target.copy(targetClone.root.position).add(new THREE.Vector3(0, 1.3, 0));
+            controls.update();
+
+            // Populate Victory Modal after brief celebration moment
+            setTimeout(() => {
+                document.getElementById('vic-time').textContent = `${finalTime}s`;
+                document.getElementById('vic-diff').textContent = `${state.difficulty.toUpperCase()} (${state.cloneCount})`;
+                document.getElementById('vic-crowd-exp').textContent = state.crowdExpression.toUpperCase();
+                document.getElementById('vic-odd-exp').textContent = state.oddExpression.toUpperCase();
+
+                document.getElementById('hud').classList.add('hidden');
+                document.getElementById('controls-overlay').classList.add('hidden');
+                document.getElementById('victory-modal').classList.remove('hidden');
+                document.getElementById('victory-modal').classList.add('flex');
+            }, 650);
+        }
+
+        // =========================================================================
+        // 6. MAIN ANIMATION & RENDER LOOP
+        // =========================================================================
+        function updateCameraNavigation(delta) {
+            const moveSpeed = 9.5 * delta;
+            const forward = new THREE.Vector3();
+            camera.getWorldDirection(forward);
+            forward.y = 0;
+            forward.normalize();
+
+            const right = new THREE.Vector3();
+            right.crossVectors(forward, camera.up).normalize();
+
+            const moveDelta = new THREE.Vector3();
+
+            if (state.keysPressed['KeyW'] || state.keysPressed['ArrowUp'] || state.mobileMove.forward) {
+                moveDelta.add(forward);
+            }
+            if (state.keysPressed['KeyS'] || state.keysPressed['ArrowDown'] || state.mobileMove.backward) {
+                moveDelta.sub(forward);
+            }
+            if (state.keysPressed['KeyD'] || state.keysPressed['ArrowRight'] || state.mobileMove.right) {
+                moveDelta.add(right);
+            }
+            if (state.keysPressed['KeyA'] || state.keysPressed['ArrowLeft'] || state.mobileMove.left) {
+                moveDelta.sub(right);
+            }
+            if (state.keysPressed['KeyE'] || state.keysPressed['PageUp']) {
+                moveDelta.y += 1;
+            }
+            if (state.keysPressed['KeyQ'] || state.keysPressed['PageDown']) {
+                moveDelta.y -= 1;
+            }
+
+            if (moveDelta.lengthSq() > 0) {
+                moveDelta.normalize().multiplyScalar(moveSpeed);
+                camera.position.add(moveDelta);
+                controls.target.add(moveDelta);
+            }
+        }
+
+        function animate() {
+            const delta = clock.getDelta();
+            const elapsed = clock.getElapsedTime();
+
+            // Update Timer
+            if (state.isPlaying) {
+                state.elapsedSeconds = ((performance.now() - state.startTime) / 1000) + state.penaltySeconds;
+                document.getElementById('timer-display').textContent = `${state.elapsedSeconds.toFixed(2)}s`;
+            }
+
+            // Camera Movement
+            updateCameraNavigation(delta);
+            controls.update();
+
+            // Gentle idle hover & VRM springbone/expression updates
+            for (let i = 0; i < state.clones.length; i++) {
+                const c = state.clones[i];
+                c.root.position.y = c.basePos.y + Math.sin(elapsed * 2.0 + c.phase) * 0.06;
+
+                if (c.vrm) {
+                    applyVrmExpression(c.vrm, c.assignedExpression, false);
+                    c.vrm.update(delta);
+                }
+            }
+
+            if (selectionRing && selectionRing.visible) {
+                selectionRing.rotation.z += delta * 2;
+                selectionRing.lookAt(camera.position);
+            }
+
+            if (particlesMesh) {
+                particlesMesh.rotation.y = elapsed * 0.03;
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        // =========================================================================
+        // 7. UI & MENU BINDINGS
+        // =========================================================================
+        function showLoading(visible, title = '', sub = '') {
+            const el = document.getElementById('loading-overlay');
+            if (visible) {
+                document.getElementById('loading-title').textContent = title;
+                document.getElementById('loading-sub').textContent = sub;
+                el.classList.remove('hidden');
+                el.classList.add('flex');
+            } else {
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            }
+        }
+
+        let toastTimeout;
+        function showToast(msg, isError = false) {
+            const container = document.getElementById('toast-container');
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-text').textContent = msg;
+            document.getElementById('toast-icon').textContent = isError ? '⏱️' : 'ℹ️';
+
+            box.className = `px-5 py-2.5 rounded-full font-semibold text-sm shadow-xl border backdrop-blur-md flex items-center gap-2 ${
+                isError
+                    ? 'bg-rose-950/85 border-rose-500/50 text-rose-200'
+                    : 'bg-indigo-950/85 border-indigo-500/50 text-indigo-200'
+            }`;
+
+            container.classList.remove('opacity-0', '-translate-y-4');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                container.classList.add('opacity-0', '-translate-y-4');
+            }, 2200);
+        }
+
+        function setupUI() {
+            // Difficulty buttons
+            const diffBtns = document.querySelectorAll('.diff-btn');
+            const customDrawer = document.getElementById('custom-settings');
+            const customSlider = document.getElementById('custom-slider');
+
+            diffBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    diffBtns.forEach(b => {
+                        b.classList.remove('active', 'border-indigo-500', 'bg-indigo-600/25');
+                        b.classList.add('border-white/10', 'bg-slate-900/60');
+                    });
+                    btn.classList.add('active', 'border-indigo-500', 'bg-indigo-600/25');
+                    btn.classList.remove('border-white/10', 'bg-slate-900/60');
+
+                    state.difficulty = btn.dataset.diff;
+                    if (state.difficulty === 'custom') {
+                        customDrawer.classList.remove('hidden');
+                        state.cloneCount = parseInt(customSlider.value, 10);
+                    } else {
+                        customDrawer.classList.add('hidden');
+                        state.cloneCount = parseInt(btn.dataset.count, 10);
+                    }
+
+                    // Top up VRM object pool in background if user selected a higher clone count
+                    if (!state.usingBuiltIn && state.vrmFileUrl && state.vrmPool.length < state.cloneCount) {
+                        preloadVrmPool(state.vrmFileUrl, state.cloneCount);
+                    }
+                });
+            });
+
+            customSlider.addEventListener('input', (e) => {
+                const val = parseInt(e.target.value, 10);
+                state.cloneCount = val;
+                document.getElementById('custom-slider-val').textContent = val;
+                document.getElementById('custom-badge-count').textContent = `${val} Clones`;
+            });
+
+            customSlider.addEventListener('change', () => {
+                if (!state.usingBuiltIn && state.vrmFileUrl && state.vrmPool.length < state.cloneCount) {
+                    preloadVrmPool(state.vrmFileUrl, state.cloneCount);
+                }
+            });
+
+            // Layout buttons
+            const layoutBtns = document.querySelectorAll('.layout-btn');
+            layoutBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    layoutBtns.forEach(b => {
+                        b.classList.remove('active', 'border-indigo-500', 'bg-indigo-600/25', 'text-white');
+                        b.classList.add('border-white/10', 'bg-slate-900/60', 'text-slate-300');
+                    });
+                    btn.classList.add('active', 'border-indigo-500', 'bg-indigo-600/25', 'text-white');
+                    btn.classList.remove('border-white/10', 'bg-slate-900/60', 'text-slate-300');
+                    state.layoutMode = btn.dataset.layout;
+                });
+            });
+
+            // VRM Upload handling
+            const vrmInput = document.getElementById('vrm-upload');
+            const builtInBtn = document.getElementById('btn-use-builtin');
+
+            vrmInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                if (state.vrmFileUrl) URL.revokeObjectURL(state.vrmFileUrl);
+
+                state.vrmFileUrl = URL.createObjectURL(file);
+                state.vrmFileName = file.name;
+                state.usingBuiltIn = false;
+
+                document.getElementById('upload-label').textContent = `${file.name} (Preloading...)`;
+                builtInBtn.classList.remove('border-indigo-500', 'bg-indigo-600/20');
+                builtInBtn.classList.add('border-white/10', 'bg-slate-900/50');
+                vrmInput.parentElement.classList.add('border-indigo-500', 'bg-indigo-600/20');
+
+                // Immediately preload VRM instances into object pool in the background
+                preloadVrmPool(state.vrmFileUrl, Math.max(state.cloneCount, 49));
+            });
+
+            builtInBtn.addEventListener('click', () => {
+                state.usingBuiltIn = true;
+                builtInBtn.classList.add('border-indigo-500', 'bg-indigo-600/20');
+                builtInBtn.classList.remove('border-white/10', 'bg-slate-900/50');
+                vrmInput.parentElement.classList.remove('border-indigo-500', 'bg-indigo-600/20');
+                document.getElementById('upload-label').textContent = 'Upload .VRM File';
+            });
+
+            // Action Buttons
+            document.getElementById('btn-start').addEventListener('click', loadAndSpawnClones);
+            document.getElementById('btn-play-again').addEventListener('click', loadAndSpawnClones);
+
+            const returnToMenu = () => {
+                state.isPlaying = false;
+                state.isVictory = false;
+                document.getElementById('hud').classList.add('hidden');
+                document.getElementById('controls-overlay').classList.add('hidden');
+                document.getElementById('victory-modal').classList.add('hidden');
+                document.getElementById('menu-modal').classList.remove('hidden');
+            };
+
+            document.getElementById('btn-quit').addEventListener('click', returnToMenu);
+            document.getElementById('btn-vic-menu').addEventListener('click', returnToMenu);
+            document.getElementById('btn-reset-cam').addEventListener('click', resetCameraView);
+            document.getElementById('mob-recenter').addEventListener('click', resetCameraView);
+        }
+
+        // Boot application
+        window.addEventListener('DOMContentLoaded', async () => {
+            setupUI();
+            await initThree();
+        });
+    </script>
+</body>
+</html>
